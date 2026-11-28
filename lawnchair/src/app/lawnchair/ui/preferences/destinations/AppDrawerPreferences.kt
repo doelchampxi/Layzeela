@@ -91,6 +91,11 @@ fun AppDrawerPreferences(
                 entries = AppDrawerMode.entries(),
                 label = stringResource(id = R.string.app_drawer_mode),
             )
+            SwitchPreference(
+                label = stringResource(id = R.string.drawer_swipe_to_switch_profile_title),
+                description = stringResource(id = R.string.drawer_swipe_to_switch_profile_description),
+                adapter = prefs2.drawerSwipeToSwitchProfile.getAdapter(),
+            )
             NavigationActionPreference(
                 label = stringResource(id = R.string.hidden_apps_label),
                 destination = AppDrawerHiddenApps,

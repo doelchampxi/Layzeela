@@ -455,6 +455,15 @@ class PreferenceManager2 @Inject constructor(
     val isDrawerHorizontal: Boolean
         get() = drawerMode.firstBlocking() == AppDrawerMode.HORIZONTAL
 
+    val drawerSwipeToSwitchProfile = preference(
+        key = booleanPreferencesKey(name = "drawer_swipe_to_switch_profile"),
+        defaultValue = false,
+        onSet = { reloadHelper.recreate() },
+    )
+
+    val isDrawerSwipeToSwitchProfileEnabled: Boolean
+        get() = drawerSwipeToSwitchProfile.firstBlocking()
+
     val hideAppDrawerSearchBar = preference(
         key = booleanPreferencesKey(name = "hide_app_drawer_search_bar"),
         defaultValue = context.resources.getBoolean(R.bool.config_default_hide_app_drawer_search_bar),

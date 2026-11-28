@@ -20,10 +20,13 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 
 import com.android.launcher3.PagedView;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.workprofile.PersonalWorkPagedView;
+
+import app.lawnchair.preferences2.PreferenceManager2;
 
 /**
  * A {@link PagedView} for showing different views for the personal and work profile respectively
@@ -41,6 +44,33 @@ public class AllAppsPagedView extends PersonalWorkPagedView {
 
     public AllAppsPagedView(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+    }
+
+    // Layzee: whether a sideways swipe on the app grid may page between the
+    // Personal and Work profiles is a user setting ("Swipe to switch
+    // profile", off by default). One UI switches profiles only through the
+    // tab buttons, so with the setting off this pager ignores touch input
+    // entirely and lets the app lists handle every gesture. Tab taps are
+    // unaffected either way: they switch pages programmatically through
+    // snapToPage(). The value is read once at inflation; changing the
+    // setting recreates the launcher.
+    private boolean mSwipeToSwitchProfile;
+
+    @Override
+    protected void onFinishInflate() {
+        super.onFinishInflate();
+        mSwipeToSwitchProfile = PreferenceManager2.getInstance(getContext())
+                .isDrawerSwipeToSwitchProfileEnabled();
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent ev) {
+        return mSwipeToSwitchProfile && super.onInterceptTouchEvent(ev);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent ev) {
+        return mSwipeToSwitchProfile && super.onTouchEvent(ev);
     }
 
     @Override

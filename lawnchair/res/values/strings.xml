@@ -906,6 +906,9 @@
     <string name="app_drawer_mode_vertical">Vertical</string>
     <string name="app_drawer_mode_horizontal">Horizontal</string>
 
+    <string name="drawer_swipe_to_switch_profile_title">Swipe to switch profile</string>
+    <string name="drawer_swipe_to_switch_profile_description">Switch between Personal and Work by swiping sideways in the app drawer. When off, only the tabs at the top switch profiles, like One UI.</string>
+
     <string name="folder_profile_personal">Personal</string>
     <string name="folder_profile_work">Work</string>
 
