@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layzee override of the shared Lawnchair monochrome layer: themed
+     icons must show the Layzee house, not the Lawnchair chair. Points at
+     the monochrome bitmap mechanically derived from the final artwork. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_home_monochrome_art" />
