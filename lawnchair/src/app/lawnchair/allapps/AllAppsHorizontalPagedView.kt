@@ -345,6 +345,10 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
                     val child = pageGrid.getChildAt(childIdx)
                     if (child is BubbleTextView && item.itemInfo != null) {
                         child.reset()
+                        // Icons first built during inflation got a null focus
+                        // listener (see populateGridWithItems); refresh it here
+                        // once the launcher is fully set up.
+                        child.onFocusChangeListener = (activityContext as? Launcher)?.focusHandler
                         child.setSkipUserBadge(!list.hasSearchResults() && (list.isWorkAppsList || isWorkProfile))
                         child.applyFromApplicationInfo(item.itemInfo)
                         child.tag = item.itemInfo
@@ -465,7 +469,10 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
         iconLayout: Int,
         clickListener: View.OnClickListener,
         longClickListener: View.OnLongClickListener,
-        focusListener: View.OnFocusChangeListener,
+        // Nullable: during launcher inflation (onFinishInflate -> rebindAdapters)
+        // Launcher.mFocusHandler is not assigned yet, it is set right after
+        // inflateRootView() returns in Launcher.setupViews().
+        focusListener: View.OnFocusChangeListener?,
         isWork: Boolean,
         hasSearchResults: Boolean,
     ) {
