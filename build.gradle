@@ -227,7 +227,7 @@ android {
 
         debug {
             applicationIdSuffix ".debug"
-            resValue("string", "derived_app_name", "Lawnchair (Debug)")
+            resValue("string", "derived_app_name", "Layzee Launcher (Dev)")
 
             manifestPlaceholders.quickstepMinSdk = "0"
             manifestPlaceholders.quickstepMaxSdk = "100000"
@@ -236,7 +236,7 @@ android {
         }
 
         release {
-            resValue("string", "derived_app_name", "Lawnchair")
+            resValue("string", "derived_app_name", "Layzee Launcher")
             minifyEnabled true
             shrinkResources true
             pseudoLocalesEnabled false
@@ -282,6 +282,11 @@ android {
             isDefault true
         }
 
+        layzee {
+            applicationId 'app.layzee.launcher'
+            dimension "channel"
+        }
+
         configureEach {
             resValue("string", "launcher_component", "${applicationId}/app.lawnchair.LawnchairLauncher")
         }
@@ -324,6 +329,11 @@ android {
             res.srcDirs = ["nightly/res"]
         }
 
+        layzee {
+            manifest.srcFile "layzee/AndroidManifest.xml"
+            res.srcDirs = ["layzee/res"]
+        }
+
         lawnWithQuickstepGithub {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
@@ -333,6 +343,10 @@ android {
         }
 
         lawnWithQuickstepPlay {
+            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+        }
+
+        lawnWithQuickstepLayzee {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
