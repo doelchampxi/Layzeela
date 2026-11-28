@@ -54,9 +54,20 @@ fun SelectAppsForDrawerFolder(
     val folderEntry by viewModel.getFolderFlowForId(folderInfoId).collectAsStateWithLifecycle(null)
     val allFolderPackages by viewModel.allFolderPackages.collectAsStateWithLifecycle()
 
+    // A folder only ever offers apps from its own profile, so a work folder
+    // can never pick up personal apps (and vice versa).
+    val profileApps = remember(apps, folderEntry) {
+        val entry = folderEntry
+        if (entry == null) {
+            apps
+        } else {
+            apps.filter { it.key.user.hashCode() == entry.userHandle }
+        }
+    }
+
     SelectAppsForDrawerFolder(
         folderEntry = folderEntry,
-        apps = apps,
+        apps = profileApps,
         allFolderPackages = allFolderPackages,
         onUpdate = { title, componentKeys ->
             viewModel.updateFolderItems(folderInfoId, title, componentKeys)

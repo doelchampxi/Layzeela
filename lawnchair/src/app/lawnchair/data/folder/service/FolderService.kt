@@ -46,9 +46,9 @@ class FolderService @Inject constructor(
         folderDao.replaceFolderItems(folderInfoId, title, items)
     }
 
-    suspend fun saveFolderInfo(title: String) = withContext(Dispatchers.IO) {
+    suspend fun saveFolderInfo(title: String, userHandle: Int = 0) = withContext(Dispatchers.IO) {
         val rank = (folderDao.getMaxFolderRank() ?: -1) + 1
-        folderDao.insertFolder(FolderInfoEntity(title = title, rank = rank))
+        folderDao.insertFolder(FolderInfoEntity(title = title, rank = rank, userHandle = userHandle))
     }
 
     suspend fun renameFolderInfo(folderId: Int, title: String) = withContext(Dispatchers.IO) {
@@ -96,6 +96,7 @@ class FolderService @Inject constructor(
         itemComponentKeys = items
             .sortedBy { it.rank }
             .mapNotNull { it.componentKey },
+        userHandle = folder.userHandle,
     )
 
     override fun close() {

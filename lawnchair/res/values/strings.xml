@@ -906,6 +906,9 @@
     <string name="app_drawer_mode_vertical">Vertical</string>
     <string name="app_drawer_mode_horizontal">Horizontal</string>
 
+    <string name="folder_profile_personal">Personal</string>
+    <string name="folder_profile_work">Work</string>
+
     <string name="app_drawer_columns">App drawer columns</string>
     <string name="row_height_label">Row height</string>
     <string name="app_drawer_haptic_feedback_label">Haptic feedback</string>

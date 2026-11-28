@@ -14,6 +14,11 @@ data class FolderInfoEntity(
     val hide: Boolean = false,
     val rank: Int = 0,
     val timestamp: Long = System.currentTimeMillis(),
+    // User id (UserHandle.hashCode()) of the profile this folder belongs to.
+    // 0 = main (personal) profile. Added in DB v4 so drawer folders can exist
+    // per profile instead of leaking across profiles.
+    @ColumnInfo(defaultValue = "0")
+    val userHandle: Int = 0,
 )
 
 @Entity(
@@ -44,4 +49,5 @@ data class FolderEntry(
     val hide: Boolean = false,
     val rank: Int = 0,
     val itemComponentKeys: List<String> = emptyList(),
+    val userHandle: Int = 0,
 )

@@ -1,5 +1,6 @@
 package app.lawnchair.ui.preferences.destinations
 
+import android.os.Process
 import android.util.Log
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.util.bottomSheetHandler
 import com.android.launcher3.R
+import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 
@@ -89,8 +91,8 @@ fun AppDrawerFoldersPreference(
     AppDrawerFoldersPreference(
         modifier = modifier,
         folders = folders,
-        onCreateFolder = { label ->
-            viewModel.createFolder(label)
+        onCreateFolder = { label, userHandle ->
+            viewModel.createFolder(label, userHandle)
         },
         onEditFolderItems = {
             navController.navigate(AppDrawerAppListToFolder(it))
@@ -110,18 +112,26 @@ fun AppDrawerFoldersPreference(
 @Composable
 fun AppDrawerFoldersPreference(
     folders: List<FolderEntry>?,
-    onCreateFolder: (String) -> Unit,
+    onCreateFolder: (String, Int) -> Unit,
     onEditFolderItems: (Int) -> Unit,
     onRenameFolder: (Int, String) -> Unit,
     onDeleteFolder: (FolderEntry) -> Unit,
     onOrderChange: (List<Int>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
-    val bottomSheetHandler = bottomSheetHandler
     val prefs = preferenceManager()
+    val context = LocalContext.current
 
-    val sortedDisplayList = folders ?: emptyList()
+    val myUserId = remember { Process.myUserHandle().hashCode() }
+    val workUserId = remember(context) {
+        UserCache.INSTANCE.get(context).userProfiles
+            .firstOrNull { it.hashCode() != myUserId }?.hashCode()
+    }
+
+    val allFolders = folders ?: emptyList()
+    val personalFolders = allFolders.filter { it.userHandle == myUserId }
+    val workFolders = allFolders.filter { it.userHandle != myUserId }
+    val showWorkGroup = workUserId != null || workFolders.isNotEmpty()
 
     LoadingScreen(
         isLoading = folders == null,
@@ -140,78 +150,136 @@ fun AppDrawerFoldersPreference(
                     description = stringResource(id = R.string.apps_in_folder_description),
                 )
             }
-            PreferenceGroup(heading = stringResource(R.string.folders_label)) {
-                PreferenceTemplate(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.add_folder),
-                            color = MaterialTheme.colorScheme.onSurface,
+            FolderProfileSection(
+                heading = stringResource(R.string.folder_profile_personal),
+                groupFolders = personalFolders,
+                allFolders = allFolders,
+                onCreateFolder = { title -> onCreateFolder(title, myUserId) },
+                onEditFolderItems = onEditFolderItems,
+                onRenameFolder = onRenameFolder,
+                onDeleteFolder = onDeleteFolder,
+                onOrderChange = onOrderChange,
+            )
+            if (showWorkGroup) {
+                FolderProfileSection(
+                    heading = stringResource(R.string.folder_profile_work),
+                    groupFolders = workFolders,
+                    allFolders = allFolders,
+                    onCreateFolder = { title ->
+                        onCreateFolder(
+                            title,
+                            workUserId ?: workFolders.firstOrNull()?.userHandle ?: myUserId,
                         )
                     },
-                    startWidget = {
-                        Icon(Icons.Rounded.Add, contentDescription = null)
-                    },
-                    onClick = {
-                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
-                        bottomSheetHandler.show {
-                            FolderEditSheet(
-                                folderId = 0,
-                                initialTitle = stringResource(R.string.my_folder_label),
-                                itemCount = 0,
-                                onRename = { _, title -> onCreateFolder(title) },
-                                onNavigate = {},
-                                onDismiss = {
-                                    bottomSheetHandler.hide()
-                                },
-                                hideAppPicker = true,
-                            )
-                        }
-                    },
-                )
-            }
-            ReorderablePreferenceGroup(
-                label = null,
-                items = sortedDisplayList,
-                defaultList = sortedDisplayList,
-                onOrderChange = { updatedFolders ->
-                    onOrderChange(updatedFolders.map { it.id })
-                },
-            ) { folderEntry, _, _ ->
-                val interactionSource = remember { MutableInteractionSource() }
-                FolderItem(
-                    folderEntry = folderEntry,
-                    onItemClick = {
-                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
-                        bottomSheetHandler.show {
-                            FolderEditSheet(
-                                folderId = folderEntry.id,
-                                initialTitle = folderEntry.title,
-                                itemCount = folderEntry.itemComponentKeys.size,
-                                onRename = onRenameFolder,
-                                onNavigate = {
-                                    onEditFolderItems(it)
-                                    bottomSheetHandler.hide()
-                                },
-                                onDismiss = {
-                                    bottomSheetHandler.hide()
-                                },
-                            )
-                        }
-                    },
-                    onItemDelete = { folderToDelete ->
-                        mMSDLPlayerWrapper.playToken(MSDLToken.SUCCESS)
-                        onDeleteFolder(folderToDelete)
-                    },
-                    dragIndicator = {
-                        ReorderableDragHandle(
-                            interactionSource = interactionSource,
-                            scope = this,
-                        )
-                    },
-                    interactionSource = interactionSource,
+                    onEditFolderItems = onEditFolderItems,
+                    onRenameFolder = onRenameFolder,
+                    onDeleteFolder = onDeleteFolder,
+                    onOrderChange = onOrderChange,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FolderProfileSection(
+    heading: String,
+    groupFolders: List<FolderEntry>,
+    allFolders: List<FolderEntry>,
+    onCreateFolder: (String) -> Unit,
+    onEditFolderItems: (Int) -> Unit,
+    onRenameFolder: (Int, String) -> Unit,
+    onDeleteFolder: (FolderEntry) -> Unit,
+    onOrderChange: (List<Int>) -> Unit,
+) {
+    val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
+    val bottomSheetHandler = bottomSheetHandler
+
+    PreferenceGroup(heading = heading) {
+        PreferenceTemplate(
+            title = {
+                Text(
+                    text = stringResource(R.string.add_folder),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            },
+            startWidget = {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+            },
+            onClick = {
+                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
+                bottomSheetHandler.show {
+                    FolderEditSheet(
+                        folderId = 0,
+                        initialTitle = stringResource(R.string.my_folder_label),
+                        itemCount = 0,
+                        onRename = { _, title -> onCreateFolder(title) },
+                        onNavigate = {},
+                        onDismiss = {
+                            bottomSheetHandler.hide()
+                        },
+                        hideAppPicker = true,
+                    )
+                }
+            },
+        )
+    }
+    ReorderablePreferenceGroup(
+        label = null,
+        items = groupFolders,
+        defaultList = groupFolders,
+        onOrderChange = { updatedFolders ->
+            onOrderChange(mergeGroupOrder(allFolders, updatedFolders))
+        },
+    ) { folderEntry, _, _ ->
+        val interactionSource = remember { MutableInteractionSource() }
+        FolderItem(
+            folderEntry = folderEntry,
+            onItemClick = {
+                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
+                bottomSheetHandler.show {
+                    FolderEditSheet(
+                        folderId = folderEntry.id,
+                        initialTitle = folderEntry.title,
+                        itemCount = folderEntry.itemComponentKeys.size,
+                        onRename = onRenameFolder,
+                        onNavigate = {
+                            onEditFolderItems(it)
+                            bottomSheetHandler.hide()
+                        },
+                        onDismiss = {
+                            bottomSheetHandler.hide()
+                        },
+                    )
+                }
+            },
+            onItemDelete = { folderToDelete ->
+                mMSDLPlayerWrapper.playToken(MSDLToken.SUCCESS)
+                onDeleteFolder(folderToDelete)
+            },
+            dragIndicator = {
+                ReorderableDragHandle(
+                    interactionSource = interactionSource,
+                    scope = this,
+                )
+            },
+            interactionSource = interactionSource,
+        )
+    }
+}
+
+// Folder ranks are global across profiles (FolderDao.updateFolderRanks
+// requires the complete id set), so a reorder inside one profile group is
+// merged back into the full order, keeping the other group's slots in place.
+private fun mergeGroupOrder(
+    allFolders: List<FolderEntry>,
+    updatedGroup: List<FolderEntry>,
+): List<Int> {
+    val updatedIds = updatedGroup.map { it.id }
+    val groupIds = updatedIds.toSet()
+    var next = 0
+    return allFolders.map { entry ->
+        if (entry.id in groupIds) updatedIds[next++] else entry.id
     }
 }
 

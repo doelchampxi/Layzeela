@@ -65,9 +65,9 @@ class FolderViewModel(
         }
     }
 
-    fun createFolder(title: String) {
+    fun createFolder(title: String, userHandle: Int = 0) {
         viewModelScope.launch {
-            repository.saveFolderInfo(title)
+            repository.saveFolderInfo(title, userHandle)
         }
     }
 

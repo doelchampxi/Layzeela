@@ -91,10 +91,10 @@ class LawnchairAlphabeticalAppsList<T>(
         filteredList.clear()
         var position = startPosition
 
-        // Show app drawer folders only on main profile, to prevent state complexity
-        if (isWorkOrPrivateSpace(appList)) return super.addAppsWithSections(appList, position)
-
         if (!drawerListDefault) {
+            // Auto-categorised folders stay a main-profile feature: work and
+            // private profile lists keep the plain upstream layout.
+            if (isWorkOrPrivateSpace(appList)) return super.addAppsWithSections(appList, position)
             val validApps = appList.mapNotNull { it }
             val finalCategorizedApps = categorizeAppsWithSystemAndGoogle(validApps, context)
 
@@ -111,10 +111,17 @@ class LawnchairAlphabeticalAppsList<T>(
                 position++
             }
         } else {
-            folderList.forEach { folderEntry ->
+            // Per-profile drawer folders: a list only merges folders owned by
+            // its own profile, and a folder only resolves apps of that same
+            // profile, so nothing leaks across profiles. (Upstream hid drawer
+            // folders on work/private profiles entirely after bugs #5234 and
+            // #5963, which the profile-blind shared folder list caused.)
+            val listUserId = appList.firstNotNullOfOrNull { it?.user }?.hashCode() ?: 0
+            folderList.filter { it.userHandle == listUserId }.forEach { folderEntry ->
                 val resolvedApps = folderEntry.itemComponentKeys.mapNotNull { keyString ->
                     val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
-                    appsStore.getApp(componentKey) as? AppInfo
+                    (appsStore.getApp(componentKey) as? AppInfo)
+                        ?.takeIf { it.user.hashCode() == listUserId }
                 }
 
                 if (resolvedApps.size > 1) {
