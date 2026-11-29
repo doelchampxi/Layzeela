@@ -147,6 +147,13 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
         return Pair(cols, rows)
     }
 
+    private fun calculateCellContentHeight(): Int {
+        val dp: DeviceProfile = activityContext.deviceProfile
+        val lineCount = if (dp.inv.enableTwoLinesInAllApps) 2 else 1
+        val textHeight = Utilities.calculateTextHeight(dp.allAppsProfile.iconTextSizePx) * lineCount
+        return dp.allAppsProfile.iconSizePx + dp.allAppsProfile.iconDrawablePaddingPx + textHeight
+    }
+
     private fun calculatePrivateRows(rows: Int): Int {
         val dp: DeviceProfile = activityContext.deviceProfile
         val psHeaderHeight = context.resources.getDimensionPixelSize(R.dimen.ps_header_height)
@@ -383,6 +390,7 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
         // 1. Personal Pages
         for (pageIdx in 0 until personalPageCount) {
             val pageGrid = AllAppsPageGrid(context, cols, rows)
+            pageGrid.folderContentHeightPx = calculateCellContentHeight()
             val startIdx = pageIdx * itemsPerPage
             val endIdx = minOf(startIdx + itemsPerPage, personalItems.size)
 
@@ -420,6 +428,7 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
                         )
                     }
                     val pageGrid = AllAppsPageGrid(context, cols, privateRows)
+                    pageGrid.folderContentHeightPx = calculateCellContentHeight()
                     val startIdx = privPageIdx * privateItemsPerPage
                     val endIdx = minOf(startIdx + privateItemsPerPage, privateItems.size)
 
@@ -626,6 +635,12 @@ class AllAppsPageGrid(
     private val rows: Int,
 ) : ViewGroup(context) {
 
+    // Layzee: height of one icon + label. App icons center themselves
+    // vertically inside their (taller) cell; folder icons anchor their
+    // content to the top, so without this they ride higher than the apps
+    // in the same row whenever a page's cells are taller than the content.
+    var folderContentHeightPx: Int = 0
+
     init {
         clipToPadding = false
         clipChildren = true
@@ -667,9 +682,15 @@ class AllAppsPageGrid(
             val row = i / cols
 
             val childLeft = paddingLeft + col * cellWidth
-            val childTop = paddingTop + row * cellHeight
+            var childTop = paddingTop + row * cellHeight
             val childRight = childLeft + cellWidth
-            val childBottom = childTop + cellHeight
+            var childBottom = childTop + cellHeight
+
+            if (child is FolderIcon && folderContentHeightPx > 0) {
+                val offset = maxOf(0, (cellHeight - folderContentHeightPx) / 2)
+                childTop += offset
+                childBottom += offset
+            }
 
             child.layout(childLeft, childTop, childRight, childBottom)
         }

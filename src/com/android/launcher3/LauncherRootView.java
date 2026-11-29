@@ -77,30 +77,37 @@ public class LauncherRootView extends InsettableFrameLayout {
         // Layzee: One UI-style drawer blur. When enabled (and the permanent
         // experimental wallpaper blur is off), a blurred copy of the
         // wallpaper becomes this view's background only while the app
-        // drawer is open; the home screen wallpaper stays sharp.
+        // drawer is open; the home screen wallpaper stays sharp. The
+        // bitmap is built synchronously like the experimental blur above:
+        // the OpenGL blur pipeline is not reliable on a bare thread, and
+        // an earlier version of this feature silently never applied
+        // because of exactly that (plus a file-access gate the drawer
+        // blur does not need, since it reads the wallpaper through
+        // WallpaperManager like setUpBlur does).
         int drawerBlur = pref.getDrawerBackgroundBlur().get();
         if (drawerBlur > 0 && !pref.getEnableWallpaperBlur().get()
-                && wallpaperAccessState != FileAccessState.Denied.INSTANCE
                 && mStatefulContainer instanceof Launcher) {
-            prepareDrawerBlur(context, drawerBlur);
-            ((Launcher) mStatefulContainer).getStateManager().addStateListener(
-                    new StateManager.StateListener<LauncherState>() {
-                        @Override
-                        public void onStateTransitionStart(LauncherState toState) {
-                            setDrawerBlurApplied(toState == LauncherState.ALL_APPS);
-                        }
-                    });
+            mDrawerBlurredBackground = buildDrawerBlurredBackground(context, drawerBlur);
+            if (mDrawerBlurredBackground != null) {
+                ((Launcher) mStatefulContainer).getStateManager().addStateListener(
+                        new StateManager.StateListener<LauncherState>() {
+                            @Override
+                            public void onStateTransitionStart(LauncherState toState) {
+                                setDrawerBlurApplied(toState == LauncherState.ALL_APPS);
+                            }
+                        });
+            }
         }
     }
 
-    private void prepareDrawerBlur(Context context, int strength) {
-        new Thread(() -> {
+    private Drawable buildDrawerBlurredBackground(Context context, int strength) {
+        try {
             var display = mStatefulContainer.getDeviceProfile();
             int width = display.getDeviceProperties().getWidthPx();
             int height = display.getDeviceProperties().getHeightPx();
             var wallpaper = getScaledWallpaperDrawable(width, height);
             if (wallpaper == null) {
-                return;
+                return null;
             }
             Bitmap originalBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(originalBitmap);
@@ -114,18 +121,13 @@ public class LauncherRootView extends InsettableFrameLayout {
                     .radius(radius)
                     .blur(originalBitmap);
             if (blurredBitmap == null) {
-                return;
+                return null;
             }
-            Drawable drawable = new BitmapDrawable(context.getResources(), blurredBitmap);
-            post(() -> {
-                mDrawerBlurredBackground = drawable;
-                if (mStatefulContainer instanceof Launcher
-                        && ((Launcher) mStatefulContainer).getStateManager().getState()
-                                == LauncherState.ALL_APPS) {
-                    setDrawerBlurApplied(true);
-                }
-            });
-        }).start();
+            return new BitmapDrawable(context.getResources(), blurredBitmap);
+        } catch (Exception e) {
+            // The drawer simply stays unblurred; never break launcher start.
+            return null;
+        }
     }
 
     private void setDrawerBlurApplied(boolean applied) {
