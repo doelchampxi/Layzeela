@@ -15,6 +15,11 @@ public class GridFolderIconLayoutRule extends ClippedFolderIconLayoutRule {
     // cell is 1/3 of the space, so 0.28 leaves a small gap around each item.
     private static final float GRID_ITEM_SCALE = 0.28f;
 
+    // Layzee: the 3x3 block only fills this fraction of the folder icon and
+    // is centered in it, like One UI. At full size the corner items spilled
+    // past the folder's rounded shape.
+    private static final float GRID_SPACE_FACTOR = 0.76f;
+
     private final float[] mGridTmpPoint = new float[2];
 
     @Override
@@ -24,15 +29,16 @@ public class GridFolderIconLayoutRule extends ClippedFolderIconLayoutRule {
 
     @Override
     public float scaleForItem(int numItems, int page) {
-        return GRID_ITEM_SCALE * mBaselineIconScale;
+        return GRID_ITEM_SCALE * GRID_SPACE_FACTOR * mBaselineIconScale;
     }
 
     private void getGridCellPosition(int row, int col, float[] result) {
         float totalScale = scaleForItem(0, 0);
-        float cell = mAvailableSpace / GRID_COLUMNS;
+        float cell = (mAvailableSpace * GRID_SPACE_FACTOR) / GRID_COLUMNS;
+        float offset = (mAvailableSpace - mAvailableSpace * GRID_SPACE_FACTOR) / 2;
         float halfIconSize = (mIconSize * totalScale) / 2;
-        result[0] = (col + 0.5f) * cell - halfIconSize;
-        result[1] = (row + 0.5f) * cell - halfIconSize;
+        result[0] = offset + (col + 0.5f) * cell - halfIconSize;
+        result[1] = offset + (row + 0.5f) * cell - halfIconSize;
     }
 
     @Override
