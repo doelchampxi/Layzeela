@@ -13,8 +13,15 @@
          home screen; the only top placement in this codebase is Google's
          widget, which Layzee does not use.) -->
     <string name="config_default_hotseat_mode" translatable="false">disabled</string>
-    <!-- Layzee: the drawer background defaults to black, so the blurred
-         wallpaper behind it reads as One UI's black glass. The user-facing
+    <!-- Layzee: the drawer background defaults to black. The user-facing
          opacity slider and color setting still apply on top of this. -->
     <string name="config_default_app_drawer_bg_color" translatable="false">custom|#ff000000</string>
+    <!-- Layzee: the app drawer starts in horizontal (paged) mode like
+         One UI, not in Lawnchair's vertical scrolling mode. The user can
+         switch back in the App Drawer settings. -->
+    <string name="config_default_app_drawer_mode" translatable="false">horizontal</string>
+    <!-- Layzee: app icons and folder icons start with the One UI shape
+         (IconShape.Sammy) instead of the system shape. -->
+    <string name="config_default_icon_shape" translatable="false">sammy</string>
+    <string name="config_default_folder_shape" translatable="false">sammy</string>
 </resources>
