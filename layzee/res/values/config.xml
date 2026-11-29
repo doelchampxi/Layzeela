@@ -4,4 +4,7 @@
          announcements and news from lawnchair.app stay off. -->
     <bool name="config_default_live_information_enabled">false</bool>
     <bool name="config_default_live_information_show_announcements">false</bool>
+    <!-- Layzee Launcher has no At a Glance: the Smartspace stays off and
+         its settings section is removed from the dashboard. -->
+    <bool name="config_default_enable_smartspace">false</bool>
 </resources>
