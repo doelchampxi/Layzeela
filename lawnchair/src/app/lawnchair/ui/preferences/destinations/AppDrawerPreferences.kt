@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.allapps.AppDrawerMode
+import app.lawnchair.allapps.AppDrawerSortMode
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -52,6 +53,7 @@ import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.AppDrawerArrangeApps
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.Predictions
 import com.android.launcher3.InvariantDeviceProfile
@@ -96,6 +98,18 @@ fun AppDrawerPreferences(
                 description = stringResource(id = R.string.drawer_swipe_to_switch_profile_description),
                 adapter = prefs2.drawerSwipeToSwitchProfile.getAdapter(),
             )
+            val sortModeAdapter = prefs2.drawerSortMode.getAdapter()
+            ListPreference(
+                adapter = sortModeAdapter,
+                entries = AppDrawerSortMode.entries(),
+                label = stringResource(id = R.string.app_drawer_sort_mode),
+            )
+            if (sortModeAdapter.state.value == AppDrawerSortMode.CUSTOM) {
+                NavigationActionPreference(
+                    label = stringResource(R.string.arrange_apps_label),
+                    destination = AppDrawerArrangeApps,
+                )
+            }
             NavigationActionPreference(
                 label = stringResource(id = R.string.hidden_apps_label),
                 destination = AppDrawerHiddenApps,

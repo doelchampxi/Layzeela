@@ -29,6 +29,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.allapps.AppDrawerMode
+import app.lawnchair.allapps.AppDrawerSortMode
 import app.lawnchair.data.Converters
 import app.lawnchair.font.FontCache
 import app.lawnchair.gestures.config.GestureHandlerConfig
@@ -463,6 +464,17 @@ class PreferenceManager2 @Inject constructor(
 
     val isDrawerSwipeToSwitchProfileEnabled: Boolean
         get() = drawerSwipeToSwitchProfile.firstBlocking()
+
+    val drawerSortMode = preference(
+        key = stringPreferencesKey(name = "drawer_sort_mode"),
+        defaultValue = AppDrawerSortMode.ALPHABETICAL,
+        parse = { AppDrawerSortMode.fromString(it) },
+        save = { it.toString() },
+        onSet = { reloadHelper.recreate() },
+    )
+
+    val isDrawerCustomOrder: Boolean
+        get() = drawerSortMode.firstBlocking() == AppDrawerSortMode.CUSTOM
 
     val hideAppDrawerSearchBar = preference(
         key = booleanPreferencesKey(name = "hide_app_drawer_search_bar"),

@@ -909,6 +909,11 @@
     <string name="drawer_swipe_to_switch_profile_title">Swipe to switch profile</string>
     <string name="drawer_swipe_to_switch_profile_description">Switch between Personal and Work by swiping sideways in the app drawer. When off, only the tabs at the top switch profiles, like One UI.</string>
 
+    <string name="app_drawer_sort_mode">App order</string>
+    <string name="app_drawer_sort_alphabetical">Alphabetical</string>
+    <string name="app_drawer_sort_custom">Custom</string>
+    <string name="arrange_apps_label">Arrange apps</string>
+
     <string name="folder_profile_personal">Personal</string>
     <string name="folder_profile_work">Work</string>
 

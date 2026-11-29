@@ -174,6 +174,11 @@ data object AppDrawerFolder : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object AppDrawerArrangeApps : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/app-drawer-arrange-apps"
+}
+
+@Serializable
 data class AppDrawerAppListToFolder(val id: Int) : PreferenceRoute
 
 // Search section routes

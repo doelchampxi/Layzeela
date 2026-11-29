@@ -8,6 +8,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.data.folder.FolderEntry
 import app.lawnchair.data.folder.model.FolderViewModel
+import app.lawnchair.data.order.DrawerOrderEntry
+import app.lawnchair.data.order.model.DrawerOrderViewModel
 import app.lawnchair.launcher
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
@@ -48,6 +50,11 @@ class LawnchairAlphabeticalAppsList<T>(
     private val folderList = mutableListOf<FolderEntry>()
     private val filteredList = mutableListOf<AppInfo>()
 
+    private val orderViewModel = DrawerOrderViewModel(
+        (context as? ComponentActivity)?.application ?: context.launcher.application,
+    )
+    private val orderList = mutableListOf<DrawerOrderEntry>()
+
     init {
         context.launcher.deviceProfile.inv.addOnChangeListener(this)
         (context as? LifecycleOwner)?.lifecycle?.addObserver(this)
@@ -60,6 +67,7 @@ class LawnchairAlphabeticalAppsList<T>(
             Log.w(TAG, "Failed to initialize hidden apps", t)
         }
         observeFolders()
+        observeOrders()
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
@@ -71,6 +79,16 @@ class LawnchairAlphabeticalAppsList<T>(
             if (folders != null) {
                 folderList.clear()
                 folderList.addAll(folders)
+                updateAdapterItems()
+            }
+        }
+    }
+
+    private fun observeOrders() {
+        orderViewModel.orders.observeOnce(context as LifecycleOwner) { orders ->
+            if (orders != null) {
+                orderList.clear()
+                orderList.addAll(orders)
                 updateAdapterItems()
             }
         }
@@ -139,9 +157,37 @@ class LawnchairAlphabeticalAppsList<T>(
                 }
             }
             val remainingApps = appList.filterNot { app -> filteredList.contains(app) && prefs.folderApps.get() }
-            position = super.addAppsWithSections(remainingApps, position)
+            position = if (prefs2.isDrawerCustomOrder) {
+                addAppsInCustomOrder(remainingApps, listUserId, position)
+            } else {
+                super.addAppsWithSections(remainingApps, position)
+            }
         }
 
+        return position
+    }
+
+    // Custom drawer order: apps with a saved rank for this profile come
+    // first in saved order, apps without one (new installs) follow in the
+    // alphabetical order they arrived in. Items are added without section
+    // headers; letter sections only make sense in alphabetical order.
+    private fun addAppsInCustomOrder(
+        remainingApps: List<AppInfo?>,
+        listUserId: Int,
+        startPosition: Int,
+    ): Int {
+        var position = startPosition
+        val apps = remainingApps.filterNotNull()
+        val byKey = apps.associateBy { it.toComponentKey().toString() }
+        val orderedApps = orderList
+            .filter { it.userHandle == listUserId }
+            .sortedBy { it.rank }
+            .mapNotNull { byKey[it.componentKey] }
+        val orderedSet = orderedApps.toSet()
+        (orderedApps + apps.filter { it !in orderedSet }).forEach { app ->
+            mAdapterItems.add(AdapterItem.asApp(app))
+            position++
+        }
         return position
     }
 
