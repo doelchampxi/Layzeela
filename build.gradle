@@ -352,6 +352,12 @@ android {
 
         lawnWithQuickstepLayzee {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+            // Layzee overrides that must win over the "lawn" flavour's
+            // lawnchair/res (the app dimension outranks the channel
+            // dimension, so layzee/res alone loses those conflicts):
+            // config defaults, the About header artwork and the
+            // monochrome icon alias live in the variant source set.
+            res.srcDirs = ["layzee/variant-res"]
         }
 
         withQuickstep {
