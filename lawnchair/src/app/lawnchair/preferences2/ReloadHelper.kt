@@ -38,6 +38,19 @@ class ReloadHelper(private val context: Context) {
         PreferenceManager2.getInstance(context).withFreshCache { idp.onPreferencesChanged(context) }
     }
 
+    /**
+     * Forces the all-apps lists through the same full adapter rebind a profile tab switch
+     * (or a container recreation) performs. Folder preview colors and opacity are only picked
+     * up when a drawer folder icon is (re)bound and drawn again; without this, changing them
+     * in settings only showed up after the user happened to switch profile tabs. The cache is
+     * refreshed first for the same reason as in [reloadGrid].
+     */
+    fun reloadAllApps() {
+        PreferenceManager2.getInstance(context).withFreshCache {
+            LawnchairLauncher.instance?.appsView?.refreshAllAppsLists()
+        }
+    }
+
     fun recreate() {
         LawnchairLauncher.instance?.recreateIfNotScheduled()
     }

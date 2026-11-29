@@ -91,9 +91,10 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     float mScale = 1f;
     private int mBgColor;
-    // Layzee: same color as mBgColor but without the preview opacity baked in,
-    // so drawBackground() can apply the live preference at draw time.
-    private int mBgBaseColor;
+    // Layzee: theme part of the preview background color, captured by setup().
+    // drawBackground() uses it only as the fallback: the custom color from the
+    // folder color preferences is re-read live on every draw.
+    private int mBgThemeColor;
     private int mStrokeColor;
     private int mDotColor;
     private float mStrokeWidth;
@@ -197,7 +198,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mDotColor = dotColorOption.getColorPreferenceEntry().getLightColor().invoke(context);
         mStrokeColor = ColorTokens.FolderIconBorderColor.resolveColor(context);
         mBgColor = LawnchairUtilsKt.resolveFolderPreviewColor(context);
-        mBgBaseColor = LawnchairUtilsKt.resolveFolderPreviewBaseColor(context);
+        mBgThemeColor = ColorTokens.FolderPreviewColor.resolveColor(context);
         ta.recycle();
 
         DeviceProfile grid = activity.getDeviceProfile();
@@ -289,14 +290,21 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     public void drawBackground(Canvas canvas) {
         mPaint.setStyle(Paint.Style.FILL);
-        // Layzee: apply the "Icon preview background opacity" preference at draw
-        // time. It used to reach this paint only through mBgColor, which setup()
-        // refreshes solely when PreviewItemManager sees a preview geometry
-        // change, so moving the slider never changed the painted alpha. Multiply
-        // the base color's alpha by the live preference value instead.
+        // Layzee: read the folder icon background color and the "Icon preview
+        // background opacity" preference live at draw time. Both used to reach
+        // this paint only through fields refreshed by setup(), which
+        // PreviewItemManager re-runs solely on preview geometry changes, so
+        // changing the color (or moving the opacity slider) never changed what
+        // was painted until something unrelated recreated the preview. The
+        // custom color chain (dedicated preview color, then the shared folder
+        // color; two cheap firstCached reads) wins over the theme color
+        // captured by setup(), and the resulting base color's alpha is
+        // multiplied by the live opacity preference.
+        int customColor = LawnchairUtilsKt.resolveFolderPreviewCustomColor(mContext);
+        int baseColor = customColor != 0 ? customColor : mBgThemeColor;
         int prefAlpha = LawnchairUtilsKt.getFolderPreviewAlpha(mContext);
-        int effectiveAlpha = Math.round(Color.alpha(mBgBaseColor) * (prefAlpha / 255f));
-        mPaint.setColor(setColorAlphaBound(mBgBaseColor, effectiveAlpha));
+        int effectiveAlpha = Math.round(Color.alpha(baseColor) * (prefAlpha / 255f));
+        mPaint.setColor(setColorAlphaBound(baseColor, effectiveAlpha));
 
         getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
         drawShadow(canvas);

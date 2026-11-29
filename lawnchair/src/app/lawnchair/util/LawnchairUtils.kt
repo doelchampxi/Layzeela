@@ -201,9 +201,7 @@ fun getFolderBackgroundAlpha(context: Context): Int {
  *
  * Note: pure black (`#FF000000`) is a valid custom color and is not treated as default.
  */
-fun getCustomFolderColor(context: Context): Int {
-    val prefs2 = PreferenceManager2.getInstance(context)
-    val option = prefs2.folderColor.firstCached()
+private fun getCustomColor(context: Context, option: ColorOption): Int {
     val entry = option.colorPreferenceEntry
     // lightColor is the sentinel for "use the theme default" (0). darkColor is always non-zero
     // (it falls back to lightenColor()), so the default check must be made on lightColor first.
@@ -215,9 +213,31 @@ fun getCustomFolderColor(context: Context): Int {
     return if (Utilities.isDarkTheme(context)) entry.darkColor(context) else lightColor
 }
 
+fun getCustomFolderColor(context: Context): Int {
+    val prefs2 = PreferenceManager2.getInstance(context)
+    return getCustomColor(context, prefs2.folderColor.firstCached())
+}
+
+/** Custom color from the dedicated closed-folder icon color preference, or `0` when unset. */
+fun getCustomFolderPreviewColor(context: Context): Int {
+    val prefs2 = PreferenceManager2.getInstance(context)
+    return getCustomColor(context, prefs2.folderPreviewColor.firstCached())
+}
+
+/**
+ * Custom part of the closed-folder preview color: the dedicated preview color first,
+ * then the shared folder color. `0` when neither is set and the theme color applies.
+ * Read live by PreviewBackground on every draw so color changes apply immediately.
+ */
+fun resolveFolderPreviewCustomColor(context: Context): Int {
+    val previewCustom = getCustomFolderPreviewColor(context)
+    if (previewCustom != 0) return previewCustom
+    return getCustomFolderColor(context)
+}
+
 /** Closed-folder preview circle color WITHOUT the preview opacity applied. */
 fun resolveFolderPreviewBaseColor(context: Context): Int {
-    val custom = getCustomFolderColor(context)
+    val custom = resolveFolderPreviewCustomColor(context)
     return if (custom != 0) {
         custom
     } else {

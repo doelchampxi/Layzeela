@@ -294,7 +294,24 @@ class PreferenceManager2 @Inject constructor(
         key = stringPreferencesKey(name = "folder_color"),
         parse = ColorOption::fromString,
         save = ColorOption::toString,
-        onSet = { reloadHelper.reloadGrid() },
+        onSet = {
+            reloadHelper.reloadGrid()
+            reloadHelper.reloadAllApps()
+        },
+        defaultValue = ColorOption.fromString(context.getString(R.string.config_default_folder_color)),
+    )
+
+    // Layzee: dedicated color for the closed folder icon background in the
+    // drawer. Falls back to folderColor, then to the theme color, when left
+    // at the default (see LawnchairUtils.resolveFolderPreviewBaseColor).
+    val folderPreviewColor = preference(
+        key = stringPreferencesKey(name = "folder_preview_color"),
+        parse = ColorOption::fromString,
+        save = ColorOption::toString,
+        onSet = {
+            reloadHelper.reloadGrid()
+            reloadHelper.reloadAllApps()
+        },
         defaultValue = ColorOption.fromString(context.getString(R.string.config_default_folder_color)),
     )
 
@@ -566,7 +583,10 @@ class PreferenceManager2 @Inject constructor(
     val folderPreviewBackgroundOpacity = preference(
         key = floatPreferencesKey(name = "folder_preview_background_opacity"),
         defaultValue = resourceProvider.getFloat(R.dimen.config_default_folder_preview_background_opacity),
-        onSet = { reloadHelper.reloadGrid() },
+        onSet = {
+            reloadHelper.reloadGrid()
+            reloadHelper.reloadAllApps()
+        },
     )
 
     val folderBackgroundOpacity = preference(

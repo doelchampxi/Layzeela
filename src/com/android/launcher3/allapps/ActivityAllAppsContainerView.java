@@ -738,6 +738,17 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         rebindAdapters(false /* force */);
     }
 
+    /**
+     * Layzee: public entry point for preference changes that folder icons only pick up
+     * when they are (re)bound and drawn again (folder preview color and opacity). Runs
+     * the same forced rebind as a container recreation: the apps containers are
+     * replaced and the adapters set up again (vertical), or the paged list is rebuilt
+     * (horizontal), so every drawer folder icon rebinds and re-reads the new values.
+     */
+    public void refreshAllAppsLists() {
+        rebindAdapters(true /* force */);
+    }
+
     protected void rebindAdapters(boolean force) {
         Log.d(TAG, "rebindAdapters: force: " + force);
         if (mSearchTransitionController.isRunning()) {
