@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Layzee Launcher carries no Lawnchair live-information feed:
+         announcements and news from lawnchair.app stay off. -->
+    <bool name="config_default_live_information_enabled">false</bool>
+    <bool name="config_default_live_information_show_announcements">false</bool>
+</resources>

@@ -18,6 +18,7 @@ package app.lawnchair.ui.preferences.about
 
 import android.content.Intent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -150,9 +151,9 @@ fun About(
                         .combinedClickable(
                             onClick = {},
                             onLongClick = {
-                                val commitUrl =
-                                    "https://github.com/LawnchairLauncher/lawnchair/commit/${BuildConfig.COMMIT_HASH}"
-                                context.startActivity(Intent(Intent.ACTION_VIEW, commitUrl.toUri()))
+                                val repoUrl =
+                                    "https://github.com/doelchampxi/LayzeeLauncher"
+                                context.startActivity(Intent(Intent.ACTION_VIEW, repoUrl.toUri()))
                             },
                         ),
                 )
@@ -160,6 +161,21 @@ fun About(
         }
         item {
             Spacer(modifier = Modifier.height(8.dp))
+        }
+        item {
+            Text(
+                text = stringResource(id = R.string.about_based_on_lawnchair),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clickable {
+                        val upstreamUrl = "https://github.com/LawnchairLauncher/lawnchair"
+                        context.startActivity(Intent(Intent.ACTION_VIEW, upstreamUrl.toUri()))
+                    },
+            )
         }
         item {
             UpdateSection(
@@ -200,37 +216,43 @@ fun About(
                 }
             }
         }
-        preferenceGroupItems(
-            items = uiState.coreTeam,
-            isFirstChild = false,
-            heading = { stringResource(id = R.string.product) },
-            key = { _, it -> it.name },
-        ) { _, it ->
-            ContributorRow(
-                member = it,
-            )
+        if (uiState.coreTeam.isNotEmpty()) {
+            preferenceGroupItems(
+                items = uiState.coreTeam,
+                isFirstChild = false,
+                heading = { stringResource(id = R.string.product) },
+                key = { _, it -> it.name },
+            ) { _, it ->
+                ContributorRow(
+                    member = it,
+                )
+            }
         }
-        preferenceGroupItems(
-            items = uiState.supportAndPr,
-            isFirstChild = false,
-            heading = { stringResource(id = R.string.support_and_pr) },
-            key = { _, it -> it.name },
-        ) { _, it ->
-            ContributorRow(
-                member = it,
-            )
+        if (uiState.supportAndPr.isNotEmpty()) {
+            preferenceGroupItems(
+                items = uiState.supportAndPr,
+                isFirstChild = false,
+                heading = { stringResource(id = R.string.support_and_pr) },
+                key = { _, it -> it.name },
+            ) { _, it ->
+                ContributorRow(
+                    member = it,
+                )
+            }
         }
-        preferenceGroupItems(
-            items = uiState.bottomLinks,
-            isFirstChild = false,
-            heading = { stringResource(id = R.string.community) },
-            key = { _, it -> it.labelResId },
-        ) { _, it ->
-            HorizontalLawnchairLink(
-                iconResId = it.iconResId,
-                label = stringResource(id = it.labelResId),
-                url = it.url,
-            )
+        if (uiState.bottomLinks.isNotEmpty()) {
+            preferenceGroupItems(
+                items = uiState.bottomLinks,
+                isFirstChild = false,
+                heading = { stringResource(id = R.string.community) },
+                key = { _, it -> it.labelResId },
+            ) { _, it ->
+                HorizontalLawnchairLink(
+                    iconResId = it.iconResId,
+                    label = stringResource(id = it.labelResId),
+                    url = it.url,
+                )
+            }
         }
         item {
             PreferenceGroupHeading(
@@ -248,27 +270,5 @@ fun About(
                 )
             }
         }
-        item {
-            Spacer(Modifier.height(3.dp))
-        }
-        item {
-            PreferenceGroupItem(
-                cutTop = true,
-                cutBottom = false,
-            ) {
-                ClickablePreference(
-                    label = stringResource(id = R.string.privacy_policy),
-                    onClick = {
-                        val webpage = PRIVACY_POLICY.toUri()
-                        val intent = Intent(Intent.ACTION_VIEW, webpage)
-                        if (intent.resolveActivity(context.packageManager) != null) {
-                            context.startActivity(intent)
-                        }
-                    },
-                )
-            }
-        }
     }
 }
-
-private const val PRIVACY_POLICY = "https://lawnchair.app/privacy_policy"
