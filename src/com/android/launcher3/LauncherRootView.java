@@ -5,13 +5,16 @@ import static com.android.launcher3.config.FeatureFlags.SEPARATE_RECENTS_ACTIVIT
 import android.app.WallpaperManager;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.ParcelFileDescriptor;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.ViewDebug;
 import android.view.WindowInsets;
@@ -105,14 +108,12 @@ public class LauncherRootView extends InsettableFrameLayout {
             var display = mStatefulContainer.getDeviceProfile();
             int width = display.getDeviceProperties().getWidthPx();
             int height = display.getDeviceProperties().getHeightPx();
-            var wallpaper = getScaledWallpaperDrawable(width, height);
-            if (wallpaper == null) {
+            Bitmap originalBitmap = loadWallpaperBitmapForDrawerBlur(width, height);
+            if (originalBitmap == null) {
+                Log.i("LayzeeBlur", "no wallpaper bitmap from any path;"
+                        + " drawer stays unblurred");
                 return null;
             }
-            Bitmap originalBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(originalBitmap);
-            wallpaper.setBounds(0, 0, width, height);
-            wallpaper.draw(canvas);
             int radius = Math.max(1, Math.round(strength * 0.5f));
             Bitmap blurredBitmap = HokoBlur.with(context)
                     .forceCopy(true)
@@ -121,11 +122,79 @@ public class LauncherRootView extends InsettableFrameLayout {
                     .radius(radius)
                     .blur(originalBitmap);
             if (blurredBitmap == null) {
+                Log.i("LayzeeBlur", "HokoBlur returned null; drawer stays unblurred");
                 return null;
             }
+            Log.i("LayzeeBlur", "blurred wallpaper ready (" + blurredBitmap.getWidth()
+                    + "x" + blurredBitmap.getHeight() + ")");
             return new BitmapDrawable(context.getResources(), blurredBitmap);
         } catch (Exception e) {
             // The drawer simply stays unblurred; never break launcher start.
+            Log.i("LayzeeBlur", "build failed: " + e);
+            return null;
+        }
+    }
+
+    /**
+     * Layzee: loads the wallpaper as a bitmap for the drawer blur, trying in
+     * order: (a) WallpaperManager.getDrawable() (the path the experimental
+     * blur uses, which returns null on some Samsung firmware), then (b) the
+     * raw wallpaper file via getWallpaperFile(), decoded and scaled down so
+     * its short side is at most ~540px (plenty for a blurred backdrop).
+     * Returns null when every path fails; the drawer then stays unblurred.
+     */
+    private Bitmap loadWallpaperBitmapForDrawerBlur(int width, int height) {
+        try {
+            Drawable wallpaper = getScaledWallpaperDrawable(width, height);
+            if (wallpaper != null) {
+                Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bitmap);
+                wallpaper.setBounds(0, 0, width, height);
+                wallpaper.draw(canvas);
+                Log.i("LayzeeBlur", "wallpaper loaded via getDrawable()");
+                return bitmap;
+            }
+            Log.i("LayzeeBlur", "getDrawable() returned null; trying the wallpaper file");
+        } catch (Exception e) {
+            Log.i("LayzeeBlur", "getDrawable() path failed: " + e);
+        }
+        try {
+            WallpaperManager wallpaperManager = WallpaperManager.getInstance(getContext());
+            ParcelFileDescriptor pfd =
+                    wallpaperManager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM);
+            if (pfd == null) {
+                Log.i("LayzeeBlur", "getWallpaperFile() returned null");
+                return null;
+            }
+            Bitmap decoded;
+            try {
+                decoded = BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor());
+            } finally {
+                try {
+                    pfd.close();
+                } catch (Exception ignored) {
+                }
+            }
+            if (decoded == null) {
+                Log.i("LayzeeBlur", "wallpaper file could not be decoded");
+                return null;
+            }
+            int shortSide = Math.min(decoded.getWidth(), decoded.getHeight());
+            if (shortSide > 540) {
+                float scale = 540f / shortSide;
+                Bitmap scaled = Bitmap.createScaledBitmap(decoded,
+                        Math.max(1, Math.round(decoded.getWidth() * scale)),
+                        Math.max(1, Math.round(decoded.getHeight() * scale)), true);
+                if (scaled != decoded) {
+                    decoded.recycle();
+                    decoded = scaled;
+                }
+            }
+            Log.i("LayzeeBlur", "wallpaper loaded via getWallpaperFile() ("
+                    + decoded.getWidth() + "x" + decoded.getHeight() + ")");
+            return decoded;
+        } catch (Exception e) {
+            Log.i("LayzeeBlur", "getWallpaperFile() path failed: " + e);
             return null;
         }
     }
