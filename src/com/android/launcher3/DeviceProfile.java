@@ -716,7 +716,9 @@ public class DeviceProfile {
             allAppsPadding.top = allAppsTopPadding;
             allAppsShiftRange = mDeviceProperties.getHeightPx() - allAppsTopPadding + mInsets.top;
         } else {
-            allAppsPadding.top = 0;
+            // Layzee: full-screen drawer (no sheet). Keep the drawer content
+            // below the status bar; the background still reaches behind it.
+            allAppsPadding.top = mInsets.top;
             allAppsShiftRange =
                     res.getDimensionPixelSize(R.dimen.all_apps_starting_vertical_translate);
         }
