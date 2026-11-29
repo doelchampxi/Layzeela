@@ -1964,8 +1964,13 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             // Layzee: in full-screen drawer mode the bottom sheet panel is GONE, so
             // nothing ever paints the user's drawer background color/opacity and the
             // raw wallpaper shows through. Fill the whole canvas with that color
-            // here, underneath the header protection drawn below. The paint alpha
-            // follows the all-apps transition via getAlpha().
+            // here. The paint alpha follows the all-apps transition via getAlpha().
+            // The header/tabs protection below is skipped in this mode on purpose:
+            // it paints the system scrim color over this fill, which showed up as
+            // a mismatched dark band across the header zone with the first icon
+            // row clipped harshly at its edge. The uniform fill already covers
+            // that zone, so icons scroll under the same color as the rest of the
+            // drawer.
             int drawerBackgroundColor = LawnchairUtilsKt.getAllAppsBackgroundColor(
                     mActivityContext, mScrimColor);
             int savedColor = mHeaderPaint.getColor();
@@ -1975,6 +1980,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), mHeaderPaint);
             mHeaderPaint.setColor(savedColor);
             mHeaderPaint.setAlpha(savedAlpha);
+            return;
         }
 
         if (DEBUG_HEADER_PROTECTION) {
