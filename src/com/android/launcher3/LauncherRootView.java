@@ -17,6 +17,7 @@ import android.view.ViewDebug;
 import android.view.WindowInsets;
 
 import com.android.launcher3.graphics.SysUiScrim;
+import com.android.launcher3.statemanager.StateManager;
 import com.android.launcher3.statemanager.StatefulContainer;
 
 import com.android.launcher3.util.window.WindowManagerProxy;
@@ -53,6 +54,10 @@ public class LauncherRootView extends InsettableFrameLayout {
 
     private final PreferenceManager pref;
 
+    // Layzee: blurred wallpaper shown behind the open app drawer.
+    private Drawable mDrawerBlurredBackground;
+    private boolean mDrawerBlurApplied;
+
     public LauncherRootView(Context context, AttributeSet attrs) {
         super(context, attrs);
         mStatefulContainer = ActivityContext.lookupContext(context);
@@ -68,6 +73,67 @@ public class LauncherRootView extends InsettableFrameLayout {
         if (pref.getEnableWallpaperBlur().get() && wallpaperAccessState != FileAccessState.Denied.INSTANCE) {
             setUpBlur(context);
         }
+
+        // Layzee: One UI-style drawer blur. When enabled (and the permanent
+        // experimental wallpaper blur is off), a blurred copy of the
+        // wallpaper becomes this view's background only while the app
+        // drawer is open; the home screen wallpaper stays sharp.
+        int drawerBlur = pref.getDrawerBackgroundBlur().get();
+        if (drawerBlur > 0 && !pref.getEnableWallpaperBlur().get()
+                && wallpaperAccessState != FileAccessState.Denied.INSTANCE
+                && mStatefulContainer instanceof Launcher) {
+            prepareDrawerBlur(context, drawerBlur);
+            ((Launcher) mStatefulContainer).getStateManager().addStateListener(
+                    new StateManager.StateListener<LauncherState>() {
+                        @Override
+                        public void onStateTransitionStart(LauncherState toState) {
+                            setDrawerBlurApplied(toState == LauncherState.ALL_APPS);
+                        }
+                    });
+        }
+    }
+
+    private void prepareDrawerBlur(Context context, int strength) {
+        new Thread(() -> {
+            var display = mStatefulContainer.getDeviceProfile();
+            int width = display.getDeviceProperties().getWidthPx();
+            int height = display.getDeviceProperties().getHeightPx();
+            var wallpaper = getScaledWallpaperDrawable(width, height);
+            if (wallpaper == null) {
+                return;
+            }
+            Bitmap originalBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(originalBitmap);
+            wallpaper.setBounds(0, 0, width, height);
+            wallpaper.draw(canvas);
+            int radius = Math.max(1, Math.round(strength * 0.5f));
+            Bitmap blurredBitmap = HokoBlur.with(context)
+                    .forceCopy(true)
+                    .scheme(HokoBlur.SCHEME_OPENGL)
+                    .sampleFactor(pref.getWallpaperBlurFactorThreshold().get())
+                    .radius(radius)
+                    .blur(originalBitmap);
+            if (blurredBitmap == null) {
+                return;
+            }
+            Drawable drawable = new BitmapDrawable(context.getResources(), blurredBitmap);
+            post(() -> {
+                mDrawerBlurredBackground = drawable;
+                if (mStatefulContainer instanceof Launcher
+                        && ((Launcher) mStatefulContainer).getStateManager().getState()
+                                == LauncherState.ALL_APPS) {
+                    setDrawerBlurApplied(true);
+                }
+            });
+        }).start();
+    }
+
+    private void setDrawerBlurApplied(boolean applied) {
+        if (applied == mDrawerBlurApplied) {
+            return;
+        }
+        mDrawerBlurApplied = applied;
+        setBackground(applied ? mDrawerBlurredBackground : null);
     }
 
     private void setUpBlur(Context context) {
