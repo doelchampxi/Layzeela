@@ -1269,19 +1269,24 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (mDetachedTabStrip == null || rvContainer == null) {
             return;
         }
-        rvContainer.post(() -> {
-            if (rvContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
-                RelativeLayout.LayoutParams lp =
-                        (RelativeLayout.LayoutParams) rvContainer.getLayoutParams();
-                int stripSpace = mDetachedTabStrip.getHeight()
-                        + getResources().getDimensionPixelSize(
-                                R.dimen.all_apps_tabs_margin_top);
-                if (stripSpace > 0 && lp.bottomMargin != stripSpace) {
-                    lp.bottomMargin = stripSpace;
-                    rvContainer.setLayoutParams(lp);
-                }
+        // Layzee: reserve exactly the strip's space (its fixed height plus its
+        // bottom margin) at the bottom of the apps area, so the last row of
+        // icons stops above the strip instead of scrolling underneath it.
+        // The values come from dimens, not from measuring the strip: measuring
+        // raced with the strip's first layout after reparenting and silently
+        // reserved almost nothing.
+        if (rvContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams lp =
+                    (ViewGroup.MarginLayoutParams) rvContainer.getLayoutParams();
+            int stripSpace = getResources().getDimensionPixelSize(
+                    R.dimen.all_apps_header_pill_height)
+                    + getResources().getDimensionPixelSize(
+                            R.dimen.all_apps_tabs_margin_top);
+            if (lp.bottomMargin != stripSpace) {
+                lp.bottomMargin = stripSpace;
+                rvContainer.setLayoutParams(lp);
             }
-        });
+        }
     }
 
     private void layoutBelowSearchContainer(View v, boolean includeTabsMargin) {
