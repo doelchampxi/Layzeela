@@ -191,11 +191,6 @@ class PreferenceManager @Inject constructor(
 
     val hotseatBGAlpha = IntPref("pref_hotseatBGTransparency", 100, recreate)
 
-    // Layzee: blur strength for the app drawer background, in percent
-    // (0 = off). Unlike the experimental wallpaper blur below, this only
-    // applies while the drawer is open, like One UI.
-    val drawerBackgroundBlur = IntPref("pref_drawerBackgroundBlur", 55, recreate)
-
     val enableWallpaperBlur = BoolPref("pref_enableWallpaperBlur", false, recreate)
     val wallpaperBlur = IntPref("pref_wallpaperBlur", 25, recreate)
     val wallpaperBlurFactorThreshold = FloatPref("pref_wallpaperBlurFactor", 3.0F, recreate)

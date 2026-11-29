@@ -132,13 +132,6 @@ fun AppDrawerPreferences(
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )
-            SliderPreference(
-                label = stringResource(id = R.string.drawer_background_blur),
-                adapter = prefs.drawerBackgroundBlur.getAdapter(),
-                step = 5,
-                valueRange = 0..100,
-                showUnit = "%",
-            )
             ColorPreference(preference = prefs2.workProfileTabBackgroundColor)
             SwitchPreference(
                 label = stringResource(id = R.string.work_profile_tab_container_background_label),
