@@ -30,6 +30,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.allapps.AppDrawerMode
 import app.lawnchair.allapps.AppDrawerSortMode
+import app.lawnchair.allapps.DrawerTabPosition
+import app.lawnchair.folder.FolderPreviewStyle
+import app.lawnchair.search.SearchBarPosition
 import app.lawnchair.data.Converters
 import app.lawnchair.font.FontCache
 import app.lawnchair.gestures.config.GestureHandlerConfig
@@ -477,6 +480,43 @@ class PreferenceManager2 @Inject constructor(
 
     val isDrawerCustomOrder: Boolean
         get() = drawerSortMode.firstBlocking() == AppDrawerSortMode.CUSTOM
+
+    // Layzee: profile tabs can sit at the bottom of the drawer (One UI style).
+    val drawerTabPosition = preference(
+        key = stringPreferencesKey(name = "drawer_tab_position"),
+        defaultValue = DrawerTabPosition.BOTTOM,
+        parse = { DrawerTabPosition.fromString(it) },
+        save = { it.toString() },
+        onSet = { reloadHelper.recreate() },
+    )
+
+    val isDrawerTabAtBottom: Boolean
+        get() = drawerTabPosition.firstBlocking() == DrawerTabPosition.BOTTOM
+
+    // Layzee: folder preview style, 3x3 grid by default.
+    val folderPreviewStyle = preference(
+        key = stringPreferencesKey(name = "folder_preview_style"),
+        defaultValue = FolderPreviewStyle.GRID_3X3,
+        parse = { FolderPreviewStyle.fromString(it) },
+        save = { it.toString() },
+        onSet = { reloadHelper.recreate() },
+    )
+
+    val isFolderPreviewGrid: Boolean
+        get() = folderPreviewStyle.firstBlocking() == FolderPreviewStyle.GRID_3X3
+
+    // Layzee: home screen search bar position. Top uses the existing smartspace
+    // container with the Google search layout; Dock is the hotseat widget.
+    val searchBarPosition = preference(
+        key = stringPreferencesKey(name = "search_bar_position"),
+        defaultValue = SearchBarPosition.TOP,
+        parse = { SearchBarPosition.fromString(it) },
+        save = { it.toString() },
+        onSet = { reloadHelper.restart() },
+    )
+
+    val isSearchBarAtTop: Boolean
+        get() = searchBarPosition.firstBlocking() == SearchBarPosition.TOP
 
     val hideAppDrawerSearchBar = preference(
         key = booleanPreferencesKey(name = "hide_app_drawer_search_bar"),

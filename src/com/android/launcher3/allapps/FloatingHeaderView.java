@@ -365,7 +365,11 @@ public class FloatingHeaderView extends LinearLayout implements
             }
         }
 
-        mTabLayout.setTranslationY(mTranslationY);
+        // Layzee: when the tab strip is detached to the bottom of the drawer it
+        // must not follow the header's scroll translation.
+        if (!mTabLayoutDetached) {
+            mTabLayout.setTranslationY(mTranslationY);
+        }
 
         int clipTop = getPaddingTop() - mTabsAdditionalPaddingTop;
         if (mTabsHidden) {
@@ -434,6 +438,15 @@ public class FloatingHeaderView extends LinearLayout implements
 
     PersonalWorkSlidingTabStrip getTabLayout() {
         return mTabLayout;
+    }
+
+    // Layzee: set when the tab strip has been reparented to the bottom of the
+    // all apps container; the header then stops translating it and stops using
+    // its position for the header protection height.
+    private boolean mTabLayoutDetached;
+
+    void setTabLayoutDetached(boolean detached) {
+        mTabLayoutDetached = detached;
     }
 
     /** Calculates the combined height of any floating rows (e.g. predicted apps, app divider). */
@@ -521,6 +534,17 @@ public class FloatingHeaderView extends LinearLayout implements
      * expected header protection height.
      */
     int getPeripheralProtectionHeight(boolean expected) {
+        // Layzee: with the tab strip detached to the bottom of the drawer, the
+        // header's own height is the protection boundary, not the tab strip.
+        if (mTabLayoutDetached) {
+            if (expected) {
+                return getMeasuredHeight() - mMaxTranslation;
+            }
+            if (mTabsHidden || mFloatingRowsCollapsed || !mHeaderCollapsed) {
+                return 0;
+            }
+            return Math.max(0, getMeasuredHeight() + (int) mTranslationY);
+        }
         if (expected) {
             return getTabLayout().getBottom() - getPaddingTop() + getPaddingBottom()
                     - mMaxTranslation;
