@@ -404,9 +404,11 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = false,
     )
 
+    // Layzee: suggestion features are removed; the entry point in App
+    // Drawer settings is gone and predictions default to off.
     val enableGlobalPrediction = preference(
         key = booleanPreferencesKey(name = "enable_global_prediction"),
-        defaultValue = true,
+        defaultValue = false,
     )
 
     val predictionMode = preference(
