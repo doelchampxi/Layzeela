@@ -13,4 +13,8 @@
          home screen; the only top placement in this codebase is Google's
          widget, which Layzee does not use.) -->
     <string name="config_default_hotseat_mode" translatable="false">disabled</string>
+    <!-- Layzee: the drawer background defaults to black, so the blurred
+         wallpaper behind it reads as One UI's black glass. The user-facing
+         opacity slider and color setting still apply on top of this. -->
+    <string name="config_default_app_drawer_bg_color" translatable="false">custom|#ff000000</string>
 </resources>
