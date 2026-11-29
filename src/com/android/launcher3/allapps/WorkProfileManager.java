@@ -130,6 +130,13 @@ public class WorkProfileManager extends UserProfileManager
      * Creates and attaches for profile toggle button to {@link ActivityAllAppsContainerView}
      */
     public boolean attachWorkUtilityViews() {
+        // Layzee: the Pause work apps FAB is removed entirely. It floated over
+        // the work tab's last row of icons; the work profile is toggled from
+        // the system quick settings instead. Never creating the utility view
+        // is safe: every consumer null-checks getWorkUtilityView().
+        if (true) {
+            return false;
+        }
            // LC: Skip permission checks - being the default launcher is sufficient for work profile control
            // FLAG_HAS_SHORTCUT_PERMISSION and FLAG_QUIET_MODE_CHANGE_PERMISSION are not required
 //         if (!mAllApps.getAppsStore().hasModelFlag(
