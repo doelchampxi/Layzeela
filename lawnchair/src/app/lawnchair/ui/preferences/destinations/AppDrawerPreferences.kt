@@ -37,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.allapps.AppDrawerMode
 import app.lawnchair.allapps.AppDrawerSortMode
-import app.lawnchair.allapps.DrawerTabPosition
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -97,11 +96,6 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.drawer_swipe_to_switch_profile_title),
                 description = stringResource(id = R.string.drawer_swipe_to_switch_profile_description),
                 adapter = prefs2.drawerSwipeToSwitchProfile.getAdapter(),
-            )
-            ListPreference(
-                adapter = prefs2.drawerTabPosition.getAdapter(),
-                entries = DrawerTabPosition.entries(),
-                label = stringResource(id = R.string.drawer_tab_position_title),
             )
             val sortModeAdapter = prefs2.drawerSortMode.getAdapter()
             ListPreference(

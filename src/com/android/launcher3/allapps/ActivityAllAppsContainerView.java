@@ -382,7 +382,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
         mSearchUiManager.initializeSearch(this);
-        maybeDetachTabStripToBottom();
     }
 
     @Override
@@ -804,14 +803,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             }
 
             setupHeader();
-            // Layzee: the guarded onActivePageChanged() above runs before the header
-            // is set up on (re)creation, so no tab appears selected until the first
-            // tap. Paint the current profile's tab now that the header is ready.
-            if (mUsingTabs && mHeader.getTabLayout() != null) {
-                mHeader.getTabLayout().updateTabTextColor(
-                        mHorizontalPager.isWorkProfile()
-                                ? AdapterHolder.WORK : AdapterHolder.MAIN);
-            }
             mHorizontalPager.registerIconContainers(mAllAppsStore);
             mAllAppsStore.registerIconContainer(mAH.get(AdapterHolder.SEARCH).mRecyclerView);
             return;
@@ -866,12 +857,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 workRecyclerView,
                 mAllAppsStore.getRecyclerViewPool());
         setupHeader();
-
-        // Layzee: same first-paint guard as the horizontal branch; re-apply the
-        // pager's current page to the tab indicator now the header is set up.
-        if (mUsingTabs && mViewPager != null) {
-            mViewPager.getPageIndicator().setActiveMarker(mViewPager.getNextPage());
-        }
 
         if (isSearchBarFloating()) {
             // Keep the scroller above the search bar.
@@ -938,7 +923,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             rvContainer = getLayoutInflater().inflate(layout, this, false);
         }
         addView(rvContainer, index);
-        applyDetachedTabBottomMargin(rvContainer);
         if (mHorizontalPager != null) {
             mHorizontalPager.initParentViews(rvContainer);
             if (showTabs) {
@@ -1221,67 +1205,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
     public boolean isDrawerHorizontal() {
         return pref2.isDrawerHorizontal();
-    }
-
-    public boolean isDrawerTabAtBottom() {
-        return pref2.isDrawerTabAtBottom();
-    }
-
-    // Layzee: the profile tab strip when it has been moved to the bottom of
-    // the drawer (see maybeDetachTabStripToBottom).
-    private PersonalWorkSlidingTabStrip mDetachedTabStrip;
-
-    /**
-     * Layzee: moves the Personal/Work tab strip out of the floating header to
-     * the bottom of the drawer when the tab position preference asks for it
-     * (One UI style). The strip keeps its id and its binding to the header, so
-     * tab clicks, the pager indicator and selection painting keep working;
-     * only its parent and anchor change.
-     */
-    private void maybeDetachTabStripToBottom() {
-        if (!isDrawerTabAtBottom() || mHeader == null) {
-            return;
-        }
-        PersonalWorkSlidingTabStrip tabStrip = mHeader.getTabLayout();
-        if (tabStrip == null || tabStrip.getParent() != mHeader) {
-            return;
-        }
-        mHeader.removeView(tabStrip);
-        RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT,
-                getResources().getDimensionPixelSize(R.dimen.all_apps_header_pill_height));
-        lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-        lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
-        lp.bottomMargin =
-                getResources().getDimensionPixelSize(R.dimen.all_apps_tabs_margin_top);
-        addView(tabStrip, lp);
-        mHeader.setTabLayoutDetached(true);
-        mDetachedTabStrip = tabStrip;
-        applyDetachedTabBottomMargin(mViewPager);
-        applyDetachedTabBottomMargin(mHorizontalContainer);
-    }
-
-    /**
-     * Layzee: keeps the apps list clear of the detached bottom tab strip by
-     * reserving its height as the list container's bottom margin.
-     */
-    private void applyDetachedTabBottomMargin(View rvContainer) {
-        if (mDetachedTabStrip == null || rvContainer == null) {
-            return;
-        }
-        rvContainer.post(() -> {
-            if (rvContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
-                RelativeLayout.LayoutParams lp =
-                        (RelativeLayout.LayoutParams) rvContainer.getLayoutParams();
-                int stripSpace = mDetachedTabStrip.getHeight()
-                        + getResources().getDimensionPixelSize(
-                                R.dimen.all_apps_tabs_margin_top);
-                if (stripSpace > 0 && lp.bottomMargin != stripSpace) {
-                    lp.bottomMargin = stripSpace;
-                    rvContainer.setLayoutParams(lp);
-                }
-            }
-        });
     }
 
     private void layoutBelowSearchContainer(View v, boolean includeTabsMargin) {
