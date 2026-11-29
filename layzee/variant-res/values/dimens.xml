@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Layzee: height of the gap between the bottom of the drawer and the
+         Personal/Work tabs when they sit at the bottom (One UI raises them
+         off the screen edge). The drawer list reserves this plus the tab
+         strip height, so the last row never slides underneath. -->
+    <dimen name="layzee_detached_tabs_bottom_margin">28dp</dimen>
+</resources>

@@ -1250,13 +1250,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         mHeader.removeView(tabStrip);
         RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT,
+                LayoutParams.WRAP_CONTENT,
                 getResources().getDimensionPixelSize(R.dimen.all_apps_header_pill_height));
         lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
         lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
-        lp.bottomMargin =
-                getResources().getDimensionPixelSize(R.dimen.all_apps_tabs_margin_top);
+        lp.bottomMargin = getResources().getDimensionPixelSize(
+                R.dimen.layzee_detached_tabs_bottom_margin);
         addView(tabStrip, lp);
+        tabStrip.setBottomStyle();
         mHeader.setTabLayoutDetached(true);
         mDetachedTabStrip = tabStrip;
         applyDetachedTabBottomMargin(mViewPager);
@@ -1283,7 +1284,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             int stripSpace = getResources().getDimensionPixelSize(
                     R.dimen.all_apps_header_pill_height)
                     + getResources().getDimensionPixelSize(
-                            R.dimen.all_apps_tabs_margin_top);
+                            R.dimen.layzee_detached_tabs_bottom_margin);
             if (lp.bottomMargin != stripSpace) {
                 lp.bottomMargin = stripSpace;
                 rvContainer.setLayoutParams(lp);

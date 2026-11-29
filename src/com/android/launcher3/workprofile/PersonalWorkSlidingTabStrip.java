@@ -15,8 +15,15 @@
  */
 package com.android.launcher3.workprofile;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.view.animation.OvershootInterpolator;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.util.AttributeSet;
@@ -77,6 +84,129 @@ public class PersonalWorkSlidingTabStrip extends LinearLayout implements PageInd
         for (int i = 0; i < getChildCount(); i++) {
             Button tab = (Button) getChildAt(i);
             tab.setSelected(i == pos);
+            if (mBottomStyle) {
+                tab.setTypeface(tab.getTypeface(),
+                        i == pos ? Typeface.BOLD : Typeface.NORMAL);
+            }
+        }
+        if (mBottomStyle) {
+            animateUnderlineTo(pos);
+        }
+    }
+
+    // Layzee: One UI style used when the strip is detached to the bottom of
+    // the drawer: plain text tabs (no pill backgrounds) with a white
+    // underline that slides to the selected tab with a springy stretch,
+    // like One UI's Personal/Work switch.
+    private boolean mBottomStyle;
+    private final Paint mUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float mUnderlineCenterX = Float.NaN;
+    private float mUnderlineWidth;
+    private ValueAnimator mUnderlineAnimator;
+
+    /** Layzee: switches this strip to the One UI text-tab style. */
+    public void setBottomStyle() {
+        mBottomStyle = true;
+        mUnderlinePaint.setColor(Color.WHITE);
+        ColorStateList textColors = new ColorStateList(
+                new int[][] {{android.R.attr.state_selected}, {}},
+                new int[] {Color.WHITE, Color.argb(153, 255, 255, 255)});
+        for (int i = 0; i < getChildCount(); i++) {
+            Button tab = (Button) getChildAt(i);
+            tab.setBackground(null);
+            tab.setTextColor(textColors);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tab.getLayoutParams();
+            lp.width = LayoutParams.WRAP_CONTENT;
+            lp.weight = 0;
+            // One UI spacing between the two labels.
+            int innerMargin = Math.round(14 * getResources().getDisplayMetrics().density);
+            if (i == 0) {
+                lp.setMarginEnd(innerMargin);
+            } else if (i == getChildCount() - 1) {
+                lp.setMarginStart(innerMargin);
+            }
+            tab.setLayoutParams(lp);
+            tab.setTypeface(tab.getTypeface(),
+                    tab.isSelected() ? Typeface.BOLD : Typeface.NORMAL);
+        }
+        invalidate();
+    }
+
+    private float measureTextWidth(Button tab) {
+        return tab.getPaint().measureText(tab.getText().toString());
+    }
+
+    private void animateUnderlineTo(int pos) {
+        if (pos < 0 || pos >= getChildCount()) {
+            return;
+        }
+        Button target = (Button) getChildAt(pos);
+        if (target.getWidth() == 0) {
+            // Not laid out yet; onDraw snaps the underline to the selected tab.
+            mUnderlineCenterX = Float.NaN;
+            invalidate();
+            return;
+        }
+        float targetCenter = target.getLeft() + target.getWidth() / 2f;
+        float targetWidth = measureTextWidth(target);
+        if (Float.isNaN(mUnderlineCenterX)) {
+            mUnderlineCenterX = targetCenter;
+            mUnderlineWidth = targetWidth;
+            invalidate();
+            return;
+        }
+        if (mUnderlineAnimator != null) {
+            mUnderlineAnimator.cancel();
+        }
+        final float startCenter = mUnderlineCenterX;
+        final float startWidth = mUnderlineWidth;
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(380);
+        animator.setInterpolator(new OvershootInterpolator(1.0f));
+        animator.addUpdateListener(animation -> {
+            float t = (float) animation.getAnimatedValue();
+            float clamped = Math.max(0f, Math.min(1f, t));
+            mUnderlineCenterX = startCenter + (targetCenter - startCenter) * t;
+            float width = startWidth + (targetWidth - startWidth) * clamped;
+            // The bubble stretch: the underline widens mid-flight, then settles.
+            mUnderlineWidth = width * (1f + 0.45f * (float) Math.sin(Math.PI * clamped));
+            invalidate();
+        });
+        mUnderlineAnimator = animator;
+        animator.start();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        if (!mBottomStyle) {
+            return;
+        }
+        for (int i = 0; i < getChildCount(); i++) {
+            Button tab = (Button) getChildAt(i);
+            if (!tab.isSelected() || tab.getWidth() == 0) {
+                continue;
+            }
+            float center = Float.isNaN(mUnderlineCenterX)
+                    ? tab.getLeft() + tab.getWidth() / 2f : mUnderlineCenterX;
+            float width = Float.isNaN(mUnderlineCenterX)
+                    ? measureTextWidth(tab) : mUnderlineWidth;
+            float density = getResources().getDisplayMetrics().density;
+            float bottom = getHeight() - 8 * density;
+            float top = bottom - 3 * density;
+            float radius = 1.5f * density;
+            canvas.drawRoundRect(center - width / 2f, top, center + width / 2f, bottom,
+                    radius, radius, mUnderlinePaint);
+            return;
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (mBottomStyle && (mUnderlineAnimator == null || !mUnderlineAnimator.isRunning())) {
+            // Snap the underline to the selected tab at the new size.
+            mUnderlineCenterX = Float.NaN;
         }
     }
 
@@ -108,7 +238,7 @@ public class PersonalWorkSlidingTabStrip extends LinearLayout implements PageInd
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        if (mIsAlignOnIcon) {
+        if (mIsAlignOnIcon && !mBottomStyle) {
             // If any padding is not specified, restrict the width to emulate padding
             int size = MeasureSpec.getSize(widthMeasureSpec);
             size = getTabWidth(getContext(), size);
