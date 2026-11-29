@@ -91,6 +91,9 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     float mScale = 1f;
     private int mBgColor;
+    // Layzee: same color as mBgColor but without the preview opacity baked in,
+    // so drawBackground() can apply the live preference at draw time.
+    private int mBgBaseColor;
     private int mStrokeColor;
     private int mDotColor;
     private float mStrokeWidth;
@@ -194,6 +197,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mDotColor = dotColorOption.getColorPreferenceEntry().getLightColor().invoke(context);
         mStrokeColor = ColorTokens.FolderIconBorderColor.resolveColor(context);
         mBgColor = LawnchairUtilsKt.resolveFolderPreviewColor(context);
+        mBgBaseColor = LawnchairUtilsKt.resolveFolderPreviewBaseColor(context);
         ta.recycle();
 
         DeviceProfile grid = activity.getDeviceProfile();
@@ -285,7 +289,14 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     public void drawBackground(Canvas canvas) {
         mPaint.setStyle(Paint.Style.FILL);
-        mPaint.setColor(getBgColor());
+        // Layzee: apply the "Icon preview background opacity" preference at draw
+        // time. It used to reach this paint only through mBgColor, which setup()
+        // refreshes solely when PreviewItemManager sees a preview geometry
+        // change, so moving the slider never changed the painted alpha. Multiply
+        // the base color's alpha by the live preference value instead.
+        int prefAlpha = LawnchairUtilsKt.getFolderPreviewAlpha(mContext);
+        int effectiveAlpha = Math.round(Color.alpha(mBgBaseColor) * (prefAlpha / 255f));
+        mPaint.setColor(setColorAlphaBound(mBgBaseColor, effectiveAlpha));
 
         getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
         drawShadow(canvas);

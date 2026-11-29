@@ -215,15 +215,22 @@ fun getCustomFolderColor(context: Context): Int {
     return if (Utilities.isDarkTheme(context)) entry.darkColor(context) else lightColor
 }
 
-/** Closed-folder preview circle color (includes preview opacity). */
-fun resolveFolderPreviewColor(context: Context): Int {
+/** Closed-folder preview circle color WITHOUT the preview opacity applied. */
+fun resolveFolderPreviewBaseColor(context: Context): Int {
     val custom = getCustomFolderColor(context)
-    val base = if (custom != 0) {
+    return if (custom != 0) {
         custom
     } else {
         ColorTokens.FolderPreviewColor.resolveColor(context)
     }
-    return ColorUtils.setAlphaComponent(base, getFolderPreviewAlpha(context))
+}
+
+/** Closed-folder preview circle color (includes preview opacity). */
+fun resolveFolderPreviewColor(context: Context): Int {
+    return ColorUtils.setAlphaComponent(
+        resolveFolderPreviewBaseColor(context),
+        getFolderPreviewAlpha(context),
+    )
 }
 
 /**
