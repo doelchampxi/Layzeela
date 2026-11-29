@@ -981,7 +981,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             alignParentTop(rvContainer, showTabs);
             alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
         } else {
-            layoutBelowSearchContainer(rvContainer, showTabs);
+            // Layzee: when the profile tabs sit at the bottom of the drawer,
+            // their height must not also be reserved above the apps list.
+            layoutBelowSearchContainer(rvContainer, showTabs && !isDrawerTabAtBottom());
             layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
         }
 
