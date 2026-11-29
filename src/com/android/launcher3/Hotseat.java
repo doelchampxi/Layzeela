@@ -141,6 +141,12 @@ public class Hotseat extends FrameLayout implements Insettable {
             hotseatMode = DisabledHotseat.INSTANCE;
         }
 
+        // Layzee: when the search bar sits at the top of the home screen, the
+        // dock shows no search bar.
+        if (preferenceManager2.isSearchBarAtTop()) {
+            hotseatMode = DisabledHotseat.INSTANCE;
+        }
+
         if (!hotseatMode.isAvailable(context)) {
             // The current hotseat mode is not available,
             // setting the hotseat mode to one that is always available

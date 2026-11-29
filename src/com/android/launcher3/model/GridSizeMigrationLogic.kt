@@ -520,7 +520,8 @@ class GridSizeMigrationLogic {
         val prefs2 = PreferenceManager2.INSTANCE.get(context)
 
         val next: Point =
-            if (screenId == 0 && prefs2.enableSmartspace.firstCached()) {
+            if (screenId == 0 && (prefs2.enableSmartspace.firstCached()
+                    || prefs2.isSearchBarAtTop)) {
                 Point(0, 1 /* smartspace */)
             } else {
                 Point(0, 0)

@@ -35,6 +35,7 @@ import app.lawnchair.qsb.QsbActions
 import app.lawnchair.qsb.buildQsbStyle
 import app.lawnchair.qsb.getHotseatBackgroundColor
 import app.lawnchair.qsb.providers.Google
+import app.lawnchair.search.SearchBarPosition
 import app.lawnchair.qsb.providers.PixelSearch
 import app.lawnchair.qsb.providers.QsbSearchProvider
 import app.lawnchair.qsb.rememberHotseatQsbState
@@ -75,6 +76,14 @@ fun DockSearchPreference(
         val isLawnchairHotseat = hotseatModeAdapter.state.value == LawnchairHotseat
         if (hotseatEnabled) {
             Column {
+                PreferenceGroup {
+                    ListPreference(
+                        adapter = prefs2.searchBarPosition.getAdapter(),
+                        entries = SearchBarPosition.entries(),
+                        label = stringResource(id = R.string.search_bar_position_title),
+                        description = stringResource(id = R.string.search_bar_position_description),
+                    )
+                }
                 PreferenceGroup {
                     HotseatModePreference(
                         adapter = hotseatModeAdapter,

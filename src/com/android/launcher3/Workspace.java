@@ -156,6 +156,7 @@ import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.smartspace.DoubleShadowTextView;
 import app.lawnchair.smartspace.SmartspaceAppWidgetProvider;
+import app.lawnchair.smartspace.model.GoogleSearchSmartspace;
 import app.lawnchair.smartspace.model.LawnchairSmartspace;
 import app.lawnchair.smartspace.model.SmartspaceMode;
 import app.lawnchair.theme.drawable.DrawableTokens;
@@ -680,14 +681,28 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     public void bindAndInitFirstWorkspaceScreen() {
         // Add the first page
         CellLayout firstPage = insertNewWorkspaceScreen(Workspace.FIRST_SCREEN_ID, getChildCount());
-        if (!PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getEnableSmartspace())) {
+        // Layzee: the top search bar position reuses this pinned slot with the
+        // Google search layout; At a Glance itself stays off unless enabled.
+        boolean layzeeSearchBarAtTop = mPreferenceManager2.isSearchBarAtTop();
+        if (!layzeeSearchBarAtTop
+                && !PreferenceCacheExtensionsKt.firstCached(
+                        mPreferenceManager2.getEnableSmartspace())) {
             mFirstPagePinnedItem = null;
             return;
         }
         if (mFirstPagePinnedItem == null) {
             SmartspaceMode smartspaceMode = PreferenceCacheExtensionsKt
                 .firstCached(mPreferenceManager2.getSmartspaceMode());
-            if (!smartspaceMode.isAvailable(this.mLauncher)) {
+            if (layzeeSearchBarAtTop) {
+                if (GoogleSearchSmartspace.INSTANCE.isAvailable(this.mLauncher)) {
+                    smartspaceMode = GoogleSearchSmartspace.INSTANCE;
+                } else {
+                    // No Google app: show nothing at the top rather than
+                    // falling back to At a Glance content.
+                    mFirstPagePinnedItem = null;
+                    return;
+                }
+            } else if (!smartspaceMode.isAvailable(this.mLauncher)) {
                 // The current smartspace mode is not available,
                 // setting the smartspace mode to one that is always available
                 smartspaceMode = LawnchairSmartspace.INSTANCE;
