@@ -45,6 +45,20 @@ public class FolderGridOrganizer {
     private static final int PREVIEW_MAX_ROWS = 2;
     private static final int PREVIEW_MAX_COLUMNS = 2;
 
+    // Layzee: when the 3x3 grid folder preview is enabled, the preview shows
+    // up to nine items from a 3x3 upper-left quadrant instead of four from
+    // 2x2. The preference is global, so the geometry is kept in statics and
+    // set by FolderIcon whenever a folder icon is created.
+    private static int sPreviewMaxItems = MAX_NUM_ITEMS_IN_PREVIEW;
+    private static int sPreviewMaxRows = PREVIEW_MAX_ROWS;
+    private static int sPreviewMaxColumns = PREVIEW_MAX_COLUMNS;
+
+    public static void setGridPreviewEnabled(boolean enabled) {
+        sPreviewMaxItems = enabled ? 9 : MAX_NUM_ITEMS_IN_PREVIEW;
+        sPreviewMaxRows = enabled ? 3 : PREVIEW_MAX_ROWS;
+        sPreviewMaxColumns = enabled ? 3 : PREVIEW_MAX_COLUMNS;
+    }
+
     /**
      * Note: must call {@link #setFolderInfo(FolderInfo)} manually for verifier to work.
      */
@@ -75,7 +89,7 @@ public class FolderGridOrganizer {
         if (contentSize != mNumItemsInFolder) {
             calculateGridSize(contentSize);
 
-            mDisplayingUpperLeftQuadrant = contentSize > MAX_NUM_ITEMS_IN_PREVIEW;
+            mDisplayingUpperLeftQuadrant = contentSize > sPreviewMaxItems;
             mNumItemsInFolder = contentSize;
         }
         return this;
@@ -177,7 +191,7 @@ public class FolderGridOrganizer {
                 result.add((R) contents.get(i));
             }
 
-            if (result.size() == MAX_NUM_ITEMS_IN_PREVIEW) {
+            if (result.size() == sPreviewMaxItems) {
                 break;
             }
         }
@@ -210,9 +224,9 @@ public class FolderGridOrganizer {
         if (page > 0 || mDisplayingUpperLeftQuadrant) {
             int col = rank % mCountX;
             int row = rank / mCountX;
-            return col < PREVIEW_MAX_COLUMNS && row < PREVIEW_MAX_ROWS;
+            return col < sPreviewMaxColumns && row < sPreviewMaxRows;
         }
         // If we have less than 4 items do this
-        return rank < MAX_NUM_ITEMS_IN_PREVIEW;
+        return rank < sPreviewMaxItems;
     }
 }

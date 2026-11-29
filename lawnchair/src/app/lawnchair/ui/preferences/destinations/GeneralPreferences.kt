@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.lawnchair.folder.FolderPreviewStyle
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -154,6 +155,11 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.advanced_icon_settings_title),
                 destination = GeneralAdvancedIcons,
+            )
+            ListPreference(
+                adapter = prefs2.folderPreviewStyle.getAdapter(),
+                entries = FolderPreviewStyle.entries(),
+                label = stringResource(id = R.string.folder_preview_style_title),
             )
         }
 

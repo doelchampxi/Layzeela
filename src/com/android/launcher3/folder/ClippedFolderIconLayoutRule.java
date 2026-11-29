@@ -21,12 +21,17 @@ public class ClippedFolderIconLayoutRule {
 
     private float[] mTmpPoint = new float[2];
 
-    private float mAvailableSpace;
+    protected float mAvailableSpace;
     private float mRadius;
-    private float mIconSize;
-    private boolean mIsRtl;
-    private float mBaselineIconScale;
+    protected float mIconSize;
+    protected boolean mIsRtl;
+    protected float mBaselineIconScale;
     private int mNumFolderColumns;
+
+    /** Maximum number of items this rule lays out in the closed folder preview. */
+    public int getMaxItemsInPreview() {
+        return MAX_NUM_ITEMS_IN_PREVIEW;
+    }
 
     /**
      * initialize the layout rule
@@ -65,7 +70,7 @@ public class ClippedFolderIconLayoutRule {
             // 0 1
             // 2 3 * <-- Enter position (row 1, col 2)
             getGridPosition(1, 2, mTmpPoint);
-        } else if (index >= MAX_NUM_ITEMS_IN_PREVIEW) {
+        } else if (index >= getMaxItemsInPreview()) {
             // Items beyond those displayed in the preview are animated to the center
             mTmpPoint[0] = mTmpPoint[1] = mAvailableSpace / 2 - (mIconSize * totalScale) / 2;
         } else {
@@ -97,7 +102,7 @@ public class ClippedFolderIconLayoutRule {
         float transX;
         float transY;
 
-        if (numItemsInPage <= MAX_NUM_ITEMS_IN_PREVIEW) {
+        if (numItemsInPage <= getMaxItemsInPreview()) {
             getPosition(index, numItemsInPage, mTmpPoint);
         } else {
             getGridPosition(index / mNumFolderColumns, index % mNumFolderColumns, mTmpPoint);
@@ -122,7 +127,7 @@ public class ClippedFolderIconLayoutRule {
      * Positions in the grid: 0 1  // 0 is row 0, col 1
      * 2 3  // 3 is row 1, col 1`
      */
-    private void getGridPosition(int row, int col, float[] result) {
+    protected void getGridPosition(int row, int col, float[] result) {
         // We use position 0 and 3 to calculate the x and y distances between items.
         getPosition(0, 4, result);
         float left = result[0];
