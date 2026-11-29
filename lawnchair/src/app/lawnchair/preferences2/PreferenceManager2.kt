@@ -32,7 +32,6 @@ import app.lawnchair.allapps.AppDrawerMode
 import app.lawnchair.allapps.AppDrawerSortMode
 import app.lawnchair.allapps.DrawerTabPosition
 import app.lawnchair.folder.FolderPreviewStyle
-import app.lawnchair.search.SearchBarPosition
 import app.lawnchair.data.Converters
 import app.lawnchair.font.FontCache
 import app.lawnchair.gestures.config.GestureHandlerConfig
@@ -504,19 +503,6 @@ class PreferenceManager2 @Inject constructor(
 
     val isFolderPreviewGrid: Boolean
         get() = folderPreviewStyle.firstBlocking() == FolderPreviewStyle.GRID_3X3
-
-    // Layzee: home screen search bar position. Top uses the existing smartspace
-    // container with the Google search layout; Dock is the hotseat widget.
-    val searchBarPosition = preference(
-        key = stringPreferencesKey(name = "search_bar_position"),
-        defaultValue = SearchBarPosition.TOP,
-        parse = { SearchBarPosition.fromString(it) },
-        save = { it.toString() },
-        onSet = { reloadHelper.restart() },
-    )
-
-    val isSearchBarAtTop: Boolean
-        get() = searchBarPosition.firstBlocking() == SearchBarPosition.TOP
 
     val hideAppDrawerSearchBar = preference(
         key = booleanPreferencesKey(name = "hide_app_drawer_search_bar"),

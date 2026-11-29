@@ -923,10 +923,6 @@
     <string name="folder_preview_grid">3 × 3 grid</string>
     <string name="folder_preview_classic">Classic</string>
 
-    <string name="search_bar_position_title">Search bar position</string>
-    <string name="search_bar_position_top">Top</string>
-    <string name="search_bar_position_dock">In the dock</string>
-    <string name="search_bar_position_description">At the top, the Google search bar is shown and the Google app is required. In the dock, the search bar widget below is used.</string>
 
     <string name="folder_profile_personal">Personal</string>
     <string name="folder_profile_work">Work</string>

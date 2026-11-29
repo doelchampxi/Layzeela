@@ -7,4 +7,10 @@
     <!-- Layzee Launcher has no At a Glance: the Smartspace stays off and
          its settings section is removed from the dashboard. -->
     <bool name="config_default_enable_smartspace">false</bool>
+    <!-- Layzee Launcher shows no search bar on the home screen by default:
+         the dock search widget starts disabled and can be enabled in the
+         Search bar settings. (The Layzee bar cannot move to the top of the
+         home screen; the only top placement in this codebase is Google's
+         widget, which Layzee does not use.) -->
+    <string name="config_default_hotseat_mode" translatable="false">disabled</string>
 </resources>
