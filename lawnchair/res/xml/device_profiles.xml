@@ -56,7 +56,7 @@
         launcher:numColumns="4"
         launcher:numFolderRows="3"
         launcher:numFolderColumns="3"
-        launcher:numHotseatIcons="4"
+        launcher:numHotseatIcons="3"
         launcher:numExtendedHotseatIcons="6"
         launcher:devicePaddingId="@xml/paddings_4x5"
         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
