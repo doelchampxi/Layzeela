@@ -1960,6 +1960,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             }
         }
 
+        if (!hasBottomSheet) {
+            // Layzee: in full-screen drawer mode the bottom sheet panel is GONE, so
+            // nothing ever paints the user's drawer background color/opacity and the
+            // raw wallpaper shows through. Fill the whole canvas with that color
+            // here, underneath the header protection drawn below. The paint alpha
+            // follows the all-apps transition via getAlpha().
+            int drawerBackgroundColor = LawnchairUtilsKt.getAllAppsBackgroundColor(
+                    mActivityContext, mScrimColor);
+            int savedColor = mHeaderPaint.getColor();
+            int savedAlpha = mHeaderPaint.getAlpha();
+            mHeaderPaint.setColor(drawerBackgroundColor);
+            mHeaderPaint.setAlpha((int) (getAlpha() * Color.alpha(drawerBackgroundColor)));
+            canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), mHeaderPaint);
+            mHeaderPaint.setColor(savedColor);
+            mHeaderPaint.setAlpha(savedAlpha);
+        }
+
         if (DEBUG_HEADER_PROTECTION) {
             mHeaderPaint.setColor(Color.MAGENTA);
             mHeaderPaint.setAlpha(255);
