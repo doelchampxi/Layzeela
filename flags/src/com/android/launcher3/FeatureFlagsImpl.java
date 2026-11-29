@@ -20,7 +20,9 @@ public final class FeatureFlagsImpl implements FeatureFlags {
 
 
     public boolean allAppsSheetForHandheld() {
-        return true;
+        // Layzee: the app drawer is full-screen like One UI, reaching the
+        // status bar, not a floating bottom sheet with a top gap.
+        return false;
     }
 
     @Override
