@@ -5,19 +5,21 @@ import static com.android.launcher3.config.FeatureFlags.SEPARATE_RECENTS_ACTIVIT
 import android.app.WallpaperManager;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.os.ParcelFileDescriptor;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.ViewDebug;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 
 import com.android.launcher3.graphics.SysUiScrim;
 import com.android.launcher3.statemanager.StateManager;
@@ -57,9 +59,10 @@ public class LauncherRootView extends InsettableFrameLayout {
 
     private final PreferenceManager pref;
 
-    // Layzee: blurred wallpaper shown behind the open app drawer.
-    private Drawable mDrawerBlurredBackground;
-    private boolean mDrawerBlurApplied;
+    // Layzee: cross-window blur state for the open app drawer (API 31+).
+    private boolean mCrossWindowBlurSupported;
+    private boolean mDrawerWindowBlurApplied;
+    private Drawable mSavedWindowBackground;
 
     public LauncherRootView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -77,134 +80,98 @@ public class LauncherRootView extends InsettableFrameLayout {
             setUpBlur(context);
         }
 
-        // Layzee: One UI-style drawer blur. When enabled (and the permanent
-        // experimental wallpaper blur is off), a blurred copy of the
-        // wallpaper becomes this view's background only while the app
-        // drawer is open; the home screen wallpaper stays sharp. The
-        // bitmap is built synchronously like the experimental blur above:
-        // the OpenGL blur pipeline is not reliable on a bare thread, and
-        // an earlier version of this feature silently never applied
-        // because of exactly that (plus a file-access gate the drawer
-        // blur does not need, since it reads the wallpaper through
-        // WallpaperManager like setUpBlur does).
+        // Layzee: One UI-style drawer blur via the public cross-window blur
+        // API (Window.setBackgroundBlurRadius, API 31+). The system blurs
+        // whatever is behind the launcher window live while the app drawer
+        // is open, underneath the drawer background color the all-apps
+        // container paints on the scrim. This replaces the old HokoBlur
+        // bitmap path, whose wallpaper capture silently never produced a
+        // usable bitmap on the user's device.
         int drawerBlur = pref.getDrawerBackgroundBlur().get();
         if (drawerBlur > 0 && !pref.getEnableWallpaperBlur().get()
-                && mStatefulContainer instanceof Launcher) {
-            mDrawerBlurredBackground = buildDrawerBlurredBackground(context, drawerBlur);
-            if (mDrawerBlurredBackground != null) {
-                ((Launcher) mStatefulContainer).getStateManager().addStateListener(
-                        new StateManager.StateListener<LauncherState>() {
-                            @Override
-                            public void onStateTransitionStart(LauncherState toState) {
-                                setDrawerBlurApplied(toState == LauncherState.ALL_APPS);
+                && mStatefulContainer instanceof Launcher
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setUpDrawerWindowBlur(context, drawerBlur);
+        }
+    }
+
+    private void setUpDrawerWindowBlur(Context context, int strength) {
+        try {
+            WindowManager windowManager =
+                    (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+            if (windowManager == null) {
+                Log.i("LayzeeBlur", "no WindowManager; drawer blur unavailable");
+                return;
+            }
+            mCrossWindowBlurSupported = windowManager.isCrossWindowBlurEnabled();
+            Log.i("LayzeeBlur", "crossWindowBlurEnabled=" + mCrossWindowBlurSupported);
+            windowManager.addCrossWindowBlurEnabledListener(context.getMainExecutor(),
+                    enabled -> {
+                        mCrossWindowBlurSupported = enabled;
+                        Log.i("LayzeeBlur", "crossWindowBlurEnabled=" + enabled);
+                        if (!enabled) {
+                            clearDrawerWindowBlur();
+                        }
+                    });
+            // Slider is 0..100; the window blur radius tops out at 120.
+            final int radius = Math.max(1, Math.round(strength * 1.2f));
+            ((Launcher) mStatefulContainer).getStateManager().addStateListener(
+                    new StateManager.StateListener<LauncherState>() {
+                        @Override
+                        public void onStateTransitionStart(LauncherState toState) {
+                            if (toState == LauncherState.ALL_APPS) {
+                                applyDrawerWindowBlur(radius);
+                            } else {
+                                clearDrawerWindowBlur();
                             }
-                        });
-            }
+                        }
+                    });
+        } catch (Exception e) {
+            // Drawer blur is decorative; never break launcher start.
+            Log.i("LayzeeBlur", "cross-window blur setup failed: " + e);
         }
     }
 
-    private Drawable buildDrawerBlurredBackground(Context context, int strength) {
-        try {
-            var display = mStatefulContainer.getDeviceProfile();
-            int width = display.getDeviceProperties().getWidthPx();
-            int height = display.getDeviceProperties().getHeightPx();
-            Bitmap originalBitmap = loadWallpaperBitmapForDrawerBlur(width, height);
-            if (originalBitmap == null) {
-                Log.i("LayzeeBlur", "no wallpaper bitmap from any path;"
-                        + " drawer stays unblurred");
-                return null;
-            }
-            int radius = Math.max(1, Math.round(strength * 0.5f));
-            Bitmap blurredBitmap = HokoBlur.with(context)
-                    .forceCopy(true)
-                    .scheme(HokoBlur.SCHEME_OPENGL)
-                    .sampleFactor(pref.getWallpaperBlurFactorThreshold().get())
-                    .radius(radius)
-                    .blur(originalBitmap);
-            if (blurredBitmap == null) {
-                Log.i("LayzeeBlur", "HokoBlur returned null; drawer stays unblurred");
-                return null;
-            }
-            Log.i("LayzeeBlur", "blurred wallpaper ready (" + blurredBitmap.getWidth()
-                    + "x" + blurredBitmap.getHeight() + ")");
-            return new BitmapDrawable(context.getResources(), blurredBitmap);
-        } catch (Exception e) {
-            // The drawer simply stays unblurred; never break launcher start.
-            Log.i("LayzeeBlur", "build failed: " + e);
-            return null;
-        }
-    }
-
-    /**
-     * Layzee: loads the wallpaper as a bitmap for the drawer blur, trying in
-     * order: (a) WallpaperManager.getDrawable() (the path the experimental
-     * blur uses, which returns null on some Samsung firmware), then (b) the
-     * raw wallpaper file via getWallpaperFile(), decoded and scaled down so
-     * its short side is at most ~540px (plenty for a blurred backdrop).
-     * Returns null when every path fails; the drawer then stays unblurred.
-     */
-    private Bitmap loadWallpaperBitmapForDrawerBlur(int width, int height) {
-        try {
-            Drawable wallpaper = getScaledWallpaperDrawable(width, height);
-            if (wallpaper != null) {
-                Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-                Canvas canvas = new Canvas(bitmap);
-                wallpaper.setBounds(0, 0, width, height);
-                wallpaper.draw(canvas);
-                Log.i("LayzeeBlur", "wallpaper loaded via getDrawable()");
-                return bitmap;
-            }
-            Log.i("LayzeeBlur", "getDrawable() returned null; trying the wallpaper file");
-        } catch (Exception e) {
-            Log.i("LayzeeBlur", "getDrawable() path failed: " + e);
-        }
-        try {
-            WallpaperManager wallpaperManager = WallpaperManager.getInstance(getContext());
-            ParcelFileDescriptor pfd =
-                    wallpaperManager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM);
-            if (pfd == null) {
-                Log.i("LayzeeBlur", "getWallpaperFile() returned null");
-                return null;
-            }
-            Bitmap decoded;
-            try {
-                decoded = BitmapFactory.decodeFileDescriptor(pfd.getFileDescriptor());
-            } finally {
-                try {
-                    pfd.close();
-                } catch (Exception ignored) {
-                }
-            }
-            if (decoded == null) {
-                Log.i("LayzeeBlur", "wallpaper file could not be decoded");
-                return null;
-            }
-            int shortSide = Math.min(decoded.getWidth(), decoded.getHeight());
-            if (shortSide > 540) {
-                float scale = 540f / shortSide;
-                Bitmap scaled = Bitmap.createScaledBitmap(decoded,
-                        Math.max(1, Math.round(decoded.getWidth() * scale)),
-                        Math.max(1, Math.round(decoded.getHeight() * scale)), true);
-                if (scaled != decoded) {
-                    decoded.recycle();
-                    decoded = scaled;
-                }
-            }
-            Log.i("LayzeeBlur", "wallpaper loaded via getWallpaperFile() ("
-                    + decoded.getWidth() + "x" + decoded.getHeight() + ")");
-            return decoded;
-        } catch (Exception e) {
-            Log.i("LayzeeBlur", "getWallpaperFile() path failed: " + e);
-            return null;
-        }
-    }
-
-    private void setDrawerBlurApplied(boolean applied) {
-        if (applied == mDrawerBlurApplied) {
+    private void applyDrawerWindowBlur(int radius) {
+        if (mDrawerWindowBlurApplied || !mCrossWindowBlurSupported) {
             return;
         }
-        mDrawerBlurApplied = applied;
-        setBackground(applied ? mDrawerBlurredBackground : null);
+        try {
+            Window window = ((Launcher) mStatefulContainer).getWindow();
+            if (window == null) {
+                return;
+            }
+            mSavedWindowBackground = window.getDecorView().getBackground();
+            if (mSavedWindowBackground == null) {
+                // The background blur only renders when the window has a
+                // background drawable; a transparent one keeps the home
+                // screen looking exactly as before.
+                window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+            window.setBackgroundBlurRadius(radius);
+            mDrawerWindowBlurApplied = true;
+            Log.i("LayzeeBlur", "applied radius=" + radius);
+        } catch (Exception e) {
+            Log.i("LayzeeBlur", "applying cross-window blur failed: " + e);
+        }
+    }
+
+    private void clearDrawerWindowBlur() {
+        if (!mDrawerWindowBlurApplied) {
+            return;
+        }
+        mDrawerWindowBlurApplied = false;
+        try {
+            Window window = ((Launcher) mStatefulContainer).getWindow();
+            if (window == null) {
+                return;
+            }
+            window.setBackgroundBlurRadius(0);
+            window.setBackgroundDrawable(mSavedWindowBackground);
+            mSavedWindowBackground = null;
+        } catch (Exception e) {
+            Log.i("LayzeeBlur", "clearing cross-window blur failed: " + e);
+        }
     }
 
     private void setUpBlur(Context context) {
