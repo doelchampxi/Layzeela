@@ -60,7 +60,6 @@ import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
-import com.android.launcher3.util.Themes
 import com.android.launcher3.views.ActivityContext
 import com.android.systemui.shared.system.QuickStepContract
 import java.io.ByteArrayOutputStream
@@ -160,13 +159,33 @@ fun supportsRoundedCornersOnWindows(context: Context): Boolean {
     }
 }
 
-fun overrideAllAppsTextColor(textView: TextView) {
-    val context = textView.context
+/**
+ * Whether drawer content sits on an effectively light background: either the
+ * resolved drawer background color is light, or the background is faded out
+ * far enough (opacity at or below 0.3) that the wallpaper shows through.
+ */
+fun isAllAppsBackgroundLight(context: Context): Boolean {
     val luminance = getAllAppsBaseColor(context, ColorTokens.AllAppsScrimColor.resolveColor(context)).luminance
     val opacity = PreferenceManager.getInstance(context).drawerOpacity.get()
-    if (luminance > 0.5f || opacity <= 0.3f) {
-        textView.setTextColor(Themes.getAttrColor(context, R.attr.allAppsAlternateTextColor))
+    return luminance > 0.5f || opacity <= 0.3f
+}
+
+fun overrideAllAppsTextColor(textView: TextView) {
+    val context = textView.context
+    // Layzee: resolve the label color from the resolved drawer background
+    // itself instead of the theme's allAppsAlternateTextColor attribute. The
+    // light theme variants (AppTheme, AppTheme.DarkMainColor) fill that slot
+    // with dark_drawer_text_color, which is white, so on the theme-aware white
+    // drawer background in the light theme the swap painted white on white.
+    // Pair the colors explicitly instead: the dark text color meant for light
+    // drawers on a light background, white on a dark one, so custom drawer
+    // colors pair correctly in every theme combination as well.
+    val textColor = if (isAllAppsBackgroundLight(context)) {
+        R.color.light_drawer_text_color
+    } else {
+        R.color.dark_drawer_text_color
     }
+    textView.setTextColor(context.getColor(textColor))
 }
 
 @Suppress("UNCHECKED_CAST")
