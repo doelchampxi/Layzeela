@@ -1,4 +1,4 @@
-# Layzee Launcher
+# Layzeela
 
 A personal Android launcher with a One UI feel: a full-screen app drawer,
 per-profile folders, and a custom app order that alphabetical sorting never
@@ -26,7 +26,7 @@ erases.
 
 ## Based on Lawnchair
 
-Layzee Launcher is a modified fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
+Layzeela is a modified fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 (16-dev, itself based on Launcher3 from Android 16), imported at upstream
 commit `06e326f` and then adapted. It is a personal project maintained by
 Abdul Kamsi and is not affiliated with the Lawnchair team.
@@ -36,8 +36,8 @@ Abdul Kamsi and is not affiliated with the Lawnchair team.
 Requires JDK 21 and a recent Android SDK.
 
 ```sh
-git clone --recurse-submodules https://github.com/doelchampxi/LayzeeLauncher.git
-cd LayzeeLauncher
+git clone --recurse-submodules https://github.com/doelchampxi/Layzeela.git
+cd Layzeela
 ./gradlew assembleLawnWithQuickstepLayzeeDebug
 ```
 
