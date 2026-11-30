@@ -31,6 +31,7 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
@@ -48,6 +49,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.luminance
 import androidx.core.os.UserManagerCompat
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
@@ -266,11 +268,32 @@ fun resolveFolderBackgroundColor(context: Context): Int {
     }
 }
 
+/**
+ * True while the drawer background color still holds its out-of-the-box default: the
+ * DataStore key only ever appears once the user picks a color in settings, so a missing
+ * key means the value in effect is the shipped default, not a user choice.
+ */
+private fun isDrawerBackgroundUnset(prefs2: PreferenceManager2): Boolean =
+    !prefs2.getCachedPreferences().contains(stringPreferencesKey(name = "app_drawer_bg_color"))
+
 /** Apply Lawnchair custom allapps colour to the provided colour */
 private fun getAllAppsBaseColor(context: Context, defaultColor: Int): Int {
     val prefs2 = PreferenceManager2.getInstance(context)
     val colorOptions: ColorOption = prefs2.appDrawerBackgroundColor.firstCached()
-    val color = colorOptions.colorPreferenceEntry.lightColor.invoke(context)
+    // Layzee: the shipped default (config_default_app_drawer_bg_color) is a fixed black.
+    // Drawer label colors follow the launcher theme, so in the light theme that pairing
+    // is dark text on a black background. While the user has not picked a color of their
+    // own, resolve the default from the active theme instead, like upstream's
+    // theme-following default: black in the dark theme, white in the light theme. A
+    // color the user picked (including black) is always used exactly as picked.
+    val color = if (
+        isDrawerBackgroundUnset(prefs2) &&
+        colorOptions == ColorOption.CustomColor(Color.BLACK)
+    ) {
+        if (Utilities.isDarkTheme(context)) Color.BLACK else Color.WHITE
+    } else {
+        colorOptions.colorPreferenceEntry.lightColor.invoke(context)
+    }
     val baseColor = if (color != 0) color else defaultColor
     return ColorUtils.setAlphaComponent(baseColor, 255)
 }
