@@ -32,6 +32,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
 
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.R;
@@ -41,6 +42,7 @@ import com.android.launcher3.views.ActivityContext;
 import app.lawnchair.font.FontManager;
 import app.lawnchair.theme.color.tokens.ColorStateListTokens;
 import app.lawnchair.theme.drawable.DrawableTokens;
+import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
  * Supports two indicator colors, dedicated for personal and work tabs.
@@ -95,9 +97,9 @@ public class PersonalWorkSlidingTabStrip extends LinearLayout implements PageInd
     }
 
     // Layzee: One UI style used when the strip is detached to the bottom of
-    // the drawer: plain text tabs (no pill backgrounds) with a white
-    // underline that slides to the selected tab with a springy stretch,
-    // like One UI's Personal/Work switch.
+    // the drawer: plain text tabs (no pill backgrounds) with an underline
+    // that slides to the selected tab with a springy stretch, like One
+    // UI's Personal/Work switch.
     private boolean mBottomStyle;
     private final Paint mUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float mUnderlineCenterX = Float.NaN;
@@ -107,10 +109,17 @@ public class PersonalWorkSlidingTabStrip extends LinearLayout implements PageInd
     /** Layzee: switches this strip to the One UI text-tab style. */
     public void setBottomStyle() {
         mBottomStyle = true;
-        mUnderlinePaint.setColor(Color.WHITE);
+        // Layzee: the tab foreground follows the resolved drawer background,
+        // the same pairing as the drawer app labels: the dark text color
+        // meant for light drawers on a light background, white on a dark
+        // one. The original hardcoded white was invisible on the
+        // theme-aware white drawer background in the light theme.
+        int selectedColor = LawnchairUtilsKt.isAllAppsBackgroundLight(getContext())
+                ? getContext().getColor(R.color.light_drawer_text_color) : Color.WHITE;
+        mUnderlinePaint.setColor(selectedColor);
         ColorStateList textColors = new ColorStateList(
                 new int[][] {{android.R.attr.state_selected}, {}},
-                new int[] {Color.WHITE, Color.argb(153, 255, 255, 255)});
+                new int[] {selectedColor, ColorUtils.setAlphaComponent(selectedColor, 153)});
         for (int i = 0; i < getChildCount(); i++) {
             Button tab = (Button) getChildAt(i);
             tab.setBackground(null);
