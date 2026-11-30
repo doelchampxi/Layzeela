@@ -1,1 +1,12 @@
-<p><i>Lawnchair.</i> Get it? It's a bad pun, we know. Based on Launcher3 from AOSP, Lawnchair has all the features of the Pixel Launcher (including the Google Feed), plus customizability. Best of all? No root required.</p><p><i>Lawnchair</i> is a free, open-source home app for Android. Taking Launcher3—Android’s default home app—as a starting point, it ports Pixel Launcher features and introduces rich customization options.</p><p><b>NOTE: These are betas of the upcoming version for the next version of <i>Lawnchair</i>. Use at your own risk!</b></p><p>Icon size, label, rows, and columns are all adjustable. <i>Lawnchair</i> also supports icon packs, and the Pill is customizable as well. These aren't the only features, and more are added regularly. An incomplete feature list includes:</p><ul><li><b>Material You Theming:</b> Adapts to your wallpaper and system theme.</li><li><b>At a Glance Widget:</b> Displays information at a glance with support for Smartspacer.</li><li><b>QuickSwitch Support:</b> Integrates with Android Recents on Android 10 and newer. (requires root)</li><li><b>Global Search:</b> Allows quick access to apps, contacts, and web results from the home screen.</li><li><b>Customization Options:</b> Provides options to tweak icons, fonts, and colors to your liking.</li></ul>
+Layzeela adalah fork personal dari Lawnchair, berbasis kode Lawnchair 16-dev dan dibangun di atas AOSP Launcher3. Layzeela mempertahankan pengalaman Lawnchair dan menambahkan sejumlah bawaan serta fitur yang diarahkan ke alur kerja bergaya One UI.
+
+Fitur:
+- Drawer aplikasi horizontal berpindah halaman sebagai mode drawer bawaan
+- Folder drawer yang terpisah per profil, sehingga aplikasi Personal dan Work tetap terpisah
+- Urutan ikon drawer kustom yang bisa diatur manual di Settings, di samping urutan alfabetis standar
+- Bawaan terinspirasi One UI, termasuk bentuk ikon bawaan dan latar drawer yang berwarna hitam di tema gelap dan putih di tema terang dengan opacity 90 persen
+- Rangkaian fitur Lawnchair di baliknya, termasuk dukungan icon pack, ikon kustom per aplikasi, dan dukungan profil kerja
+
+Layzeela adalah perangkat lunak bebas dan sumber terbuka, berlisensi GNU General Public License v3.0. Based on Lawnchair (GPL-3.0).
+
+Tanpa iklan dan tanpa pelacak. Layzeela adalah proyek personal dan disediakan apa adanya.

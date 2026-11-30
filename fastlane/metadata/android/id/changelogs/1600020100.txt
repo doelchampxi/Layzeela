@@ -1,0 +1,6 @@
+Rilis pertama Layzeela.
+- Drawer aplikasi horizontal berpindah halaman sebagai bawaan
+- Folder drawer terpisah per profil (Personal dan Work)
+- Urutan ikon drawer kustom di Settings
+- Latar drawer sadar-tema, hitam di tema gelap dan putih di tema terang
+Based on Lawnchair (GPL-3.0).

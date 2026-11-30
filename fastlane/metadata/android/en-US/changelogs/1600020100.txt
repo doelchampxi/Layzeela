@@ -1,0 +1,6 @@
+First release of Layzeela.
+- Horizontal paged app drawer by default
+- Drawer folders separated per profile (Personal and Work)
+- Custom drawer icon order in Settings
+- Theme-aware drawer background, black in the dark theme and white in the light theme
+Based on Lawnchair (GPL-3.0).

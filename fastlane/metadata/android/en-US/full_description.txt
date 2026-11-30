@@ -1,1 +1,12 @@
-<p><i>Lawnchair.</i> Get it? It's a bad pun, we know. Based on Launcher3 from AOSP, Lawnchair has all the features of the Pixel Launcher (including the Google Feed), plus customizability. Best of all? No root required.</p><p><i>Lawnchair</i> is a free, open-source home app for Android. Taking Launcher3—Android’s default home app—as a starting point, it ports Pixel Launcher features and introduces rich customization options.</p><p><b>NOTE: These are betas of the upcoming version for the next version of <i>Lawnchair</i>. Use at your own risk!</b></p><p>Icon size, label, rows, and columns are all adjustable. <i>Lawnchair</i> also supports icon packs, and the Pill is customizable as well. These aren't the only features, and more are added regularly. An incomplete feature list includes:</p><ul><li><b>Material You Theming:</b> Adapts to your wallpaper and system theme.</li><li><b>At a Glance Widget:</b> Displays information at a glance with support for Smartspacer.</li><li><b>QuickSwitch Support:</b> Integrates with Android Recents on Android 10 and newer. (requires root)</li><li><b>Global Search:</b> Allows quick access to apps, contacts, and web results from the home screen.</li><li><b>Customization Options:</b> Provides options to tweak icons, fonts, and colors to your liking.</li></ul>
+Layzeela is a personal fork of Lawnchair, based on the Lawnchair 16-dev codebase and built on AOSP Launcher3. It keeps the Lawnchair experience and adds a set of defaults and features aimed at a One UI style workflow.
+
+Features:
+- Horizontal paged app drawer as the default drawer mode
+- Drawer folders kept separate per profile, so Personal and Work apps stay apart
+- Custom drawer icon order that can be arranged manually in Settings, alongside the standard alphabetical order
+- One UI inspired defaults, including the default icon shape and a drawer background that is black in the dark theme and white in the light theme at 90 percent opacity
+- The Lawnchair feature set underneath, including icon pack support, per-app custom icons and work profile support
+
+Layzeela is free and open source software, licensed under the GNU General Public License v3.0. Based on Lawnchair (GPL-3.0).
+
+No ads and no trackers. Layzeela is a personal project and is provided as is.

@@ -1,1 +1,1 @@
-Homescreen based on Launcher3 from AOSP
+Personal Lawnchair fork with a horizontal paged drawer and per-profile folders.
