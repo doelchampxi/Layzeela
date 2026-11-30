@@ -14,6 +14,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.data.iconoverride.IconOverrideRepository
 import app.lawnchair.icons.picker.IconPickerItem
+import app.lawnchair.preferences2.ReloadHelper
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.LocalPreferenceInteractor
 import app.lawnchair.ui.preferences.components.AppItem
@@ -46,6 +47,7 @@ fun SelectIconPreference(componentKey: ComponentKey) {
     val scope = rememberCoroutineScope()
     val launcherAppState = LauncherAppState.getInstance(context)
     val model = launcherAppState.model
+    val reloadHelper = remember { ReloadHelper(context.applicationContext) }
 
     val repo = IconOverrideRepository.INSTANCE.get(context)
     OnResult<IconPickerItem> { item ->
@@ -57,6 +59,10 @@ fun SelectIconPreference(componentKey: ComponentKey) {
             withContext(Dispatchers.IO) {
                 model.onAppIconChanged(componentKey.componentName.packageName, componentKey.user)
             }
+            // Drawer folder previews are bind-time drawable snapshots that the model
+            // update never redraws; force the full all-apps rebind a profile tab
+            // switch performs so folders containing this app pick up the new icon.
+            reloadHelper.reloadAllApps()
             (context as Activity).let {
                 it.setResult(Activity.RESULT_OK)
                 it.finish()
@@ -81,6 +87,9 @@ fun SelectIconPreference(componentKey: ComponentKey) {
                                     componentKey.user,
                                 )
                             }
+                            // See the set-override path above: drawer folder previews
+                            // only redraw on a forced all-apps rebind.
+                            reloadHelper.reloadAllApps()
                             (context as Activity).let {
                                 it.setResult(Activity.RESULT_OK)
                                 it.finish()
