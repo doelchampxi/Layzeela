@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.font.FontCache
+import app.lawnchair.preferences2.ReloadHelper
 import app.lawnchair.util.getApkVersionComparison
 import app.lawnchair.util.isGestureNavContractCompatible
 import app.lawnchair.util.isOnePlusStock
@@ -62,6 +63,13 @@ class PreferenceManager @Inject constructor(
         }
     }
     private val reloadGrid: () -> Unit = { idp.onPreferencesChanged(context) }
+    private val reloadHelper = ReloadHelper(context)
+
+    // Layzee: folder grid dimensions are only re-read when a folder icon is (re)bound
+    // (FolderIcon creates its FolderGridOrganizer from the then-current DeviceProfile),
+    // so changing them needs the same forced all-apps rebind the folder color/opacity
+    // fix uses; a bare reloadGrid left them stale until a profile tab switch.
+    private val reloadAllApps: () -> Unit = { reloadHelper.reloadAllApps() }
 
     private val deviceType = dc.info.deviceType
 
@@ -125,7 +133,10 @@ class PreferenceManager @Inject constructor(
     val workspaceColumns = IntPref("pref_workspaceColumns", calculatedGridSpec.workspaceColumns)
     val workspaceRows = IntPref("pref_workspaceRows", calculatedGridSpec.workspaceRows)
     val workspaceIncreaseMaxGridSize = BoolPref("pref_workspace_increase_max_grid_size", false)
-    val folderRows = IdpIntPref("pref_folderRows", { numFolderRows[INDEX_DEFAULT] }, reloadGrid)
+    val folderRows = IdpIntPref("pref_folderRows", { numFolderRows[INDEX_DEFAULT] }) {
+        reloadGrid()
+        reloadAllApps()
+    }
 
     val drawerOpacity = FloatPref("pref_drawerOpacity", .90f, recreate) // Layzee: drawer background opacity default (was .5f upstream)
     val coloredBackgroundLightness = FloatPref("pref_coloredBackgroundLightness", 1F)

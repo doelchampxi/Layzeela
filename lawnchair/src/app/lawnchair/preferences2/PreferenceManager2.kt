@@ -804,7 +804,10 @@ class PreferenceManager2 @Inject constructor(
     val folderColumns = idpPreference(
         key = intPreferencesKey(name = "folder_columns"),
         defaultSelector = { numFolderColumns[INDEX_DEFAULT] },
-        onSet = { reloadHelper.reloadGrid() },
+        onSet = {
+            reloadHelper.reloadGrid()
+            reloadHelper.reloadAllApps()
+        },
     )
 
     val additionalFonts = preference(
