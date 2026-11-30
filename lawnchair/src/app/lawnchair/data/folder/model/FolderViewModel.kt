@@ -55,6 +55,10 @@ class FolderViewModel(
         viewModelScope.launch {
             repository.renameFolderInfo(folderId, title)
             reloadHelper.reloadGrid()
+            // The folder label on a closed drawer folder icon is bind-time state, and
+            // folder items never rebind through the list diff, so force the same full
+            // all-apps rebind a profile tab switch performs.
+            reloadHelper.reloadAllApps()
         }
     }
 
@@ -62,6 +66,9 @@ class FolderViewModel(
         viewModelScope.launch {
             repository.updateFolderWithItems(id, title, componentKeys)
             reloadHelper.reloadGrid()
+            // Same as renameFolder: a same-count member swap leaves the folder preview
+            // snapshot untouched unless the drawer rebinds its folder icons.
+            reloadHelper.reloadAllApps()
         }
     }
 
