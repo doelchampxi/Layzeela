@@ -152,7 +152,7 @@ fun About(
                             onClick = {},
                             onLongClick = {
                                 val repoUrl =
-                                    "https://github.com/doelchampxi/LayzeeLauncher"
+                                    "https://github.com/doelchampxi/Layzeela"
                                 context.startActivity(Intent(Intent.ACTION_VIEW, repoUrl.toUri()))
                             },
                         ),

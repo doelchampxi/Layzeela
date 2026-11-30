@@ -84,7 +84,7 @@ class AboutViewModel(
             Link(
                 iconResId = R.drawable.ic_github,
                 labelResId = R.string.github,
-                url = "https://github.com/doelchampxi/LayzeeLauncher",
+                url = "https://github.com/doelchampxi/Layzeela",
             ),
         )
 

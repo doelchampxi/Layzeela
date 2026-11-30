@@ -129,7 +129,7 @@ class LawnchairBackup(
         )
 
         fun generateBackupFileName(): String {
-            val fileName = "LayzeeLauncher_Backup ${SimpleDateFormat.getDateTimeInstance().format(Date())}"
+            val fileName = "Layzeela_Backup ${SimpleDateFormat.getDateTimeInstance().format(Date())}"
             return "$fileName.lawnchairbackup"
         }
 

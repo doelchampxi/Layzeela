@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Layzee Launcher carries no Lawnchair live-information feed:
+    <!-- Layzeela carries no Lawnchair live-information feed:
          announcements and news from lawnchair.app stay off. -->
     <bool name="config_default_live_information_enabled">false</bool>
     <bool name="config_default_live_information_show_announcements">false</bool>
-    <!-- Layzee Launcher has no At a Glance: the Smartspace stays off and
+    <!-- Layzeela has no At a Glance: the Smartspace stays off and
          its settings section is removed from the dashboard. -->
     <bool name="config_default_enable_smartspace">false</bool>
-    <!-- Layzee Launcher shows no search bar on the home screen by default:
+    <!-- Layzeela shows no search bar on the home screen by default:
          the dock search widget starts disabled and can be enabled in the
          Search bar settings. (The Layzee bar cannot move to the top of the
          home screen; the only top placement in this codebase is Google's
