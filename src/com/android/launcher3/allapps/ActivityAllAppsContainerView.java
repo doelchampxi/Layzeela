@@ -949,7 +949,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             rvContainer = getLayoutInflater().inflate(layout, this, false);
         }
         addView(rvContainer, index);
-        applyDetachedTabBottomMargin(rvContainer);
+        applyDetachedTabBottomMargin(rvContainer, showTabs);
         if (mHorizontalPager != null) {
             mHorizontalPager.initParentViews(rvContainer);
             if (showTabs) {
@@ -1271,15 +1271,20 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         tabStrip.setBottomStyle();
         mHeader.setTabLayoutDetached(true);
         mDetachedTabStrip = tabStrip;
-        applyDetachedTabBottomMargin(mViewPager);
-        applyDetachedTabBottomMargin(mHorizontalContainer);
+        applyDetachedTabBottomMargin(mViewPager, mUsingTabs);
+        applyDetachedTabBottomMargin(mHorizontalContainer, mUsingTabs);
     }
 
     /**
      * Layzee: keeps the apps list clear of the detached bottom tab strip by
-     * reserving its height as the list container's bottom margin.
+     * reserving its height as the list container's bottom margin. The space is
+     * only reserved while the profile tabs are actually in use: with a single
+     * profile the header hides the strip, and keeping the reservation would
+     * leave an empty band at the bottom of the drawer. Callers pass the tab
+     * state that applies to the container being set up, so the margin follows
+     * the work profile appearing or disappearing.
      */
-    private void applyDetachedTabBottomMargin(View rvContainer) {
+    private void applyDetachedTabBottomMargin(View rvContainer, boolean tabsInUse) {
         if (mDetachedTabStrip == null || rvContainer == null) {
             return;
         }
@@ -1292,10 +1297,12 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (rvContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams lp =
                     (ViewGroup.MarginLayoutParams) rvContainer.getLayoutParams();
-            int stripSpace = getResources().getDimensionPixelSize(
-                    R.dimen.all_apps_header_pill_height)
-                    + getResources().getDimensionPixelSize(
-                            R.dimen.layzee_detached_tabs_bottom_margin);
+            int stripSpace = tabsInUse
+                    ? getResources().getDimensionPixelSize(
+                            R.dimen.all_apps_header_pill_height)
+                            + getResources().getDimensionPixelSize(
+                                    R.dimen.layzee_detached_tabs_bottom_margin)
+                    : 0;
             if (lp.bottomMargin != stripSpace) {
                 lp.bottomMargin = stripSpace;
                 rvContainer.setLayoutParams(lp);
