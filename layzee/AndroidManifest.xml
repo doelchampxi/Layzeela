@@ -14,6 +14,13 @@
             android:name="app.lawnchair.LawnchairLauncher"
             android:theme="@style/Theme.Layzeela.Splash"
             tools:replace="android:theme" />
+
+        <!-- Layzeela: the At a Glance app widget is not offered to other
+             launchers. Remove the upstream widget provider registration
+             for this variant only; other variants keep it. -->
+        <receiver
+            android:name="app.lawnchair.smartspace.SmartspaceAppWidgetProvider"
+            tools:node="remove" />
     </application>
 
 </manifest>
