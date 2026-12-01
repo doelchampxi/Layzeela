@@ -27,4 +27,8 @@
     <!-- Layzeela shows its branded splash screen (tile-blue background,
          white G1 mascot) via Theme.Layzeela.Splash. -->
     <bool name="config_layzeela_splash_enabled">true</bool>
+    <!-- Layzeela darkens the light-mode drawer search pill to a One UI style
+         light grey so it stays visible on the white drawer background. The
+         dark-mode pill color is untouched. -->
+    <bool name="config_layzeela_search_pill_enabled">true</bool>
 </resources>

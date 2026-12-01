@@ -135,6 +135,15 @@ object ColorTokens {
 
     @JvmField val SearchboxHighlightBlur = SearchboxHighlight.setAlpha(.54f)
 
+    // Layzee-gated variant: same hue/chroma as SearchboxHighlight, but the
+    // light value is darkened (L* 98 -> 92) so the drawer search pill stays
+    // visible on Layzeela's pure-white light drawer background. The dark
+    // value is the exact same token as the stock one, so dark mode is
+    // unchanged. Only used when config_layzeela_search_pill_enabled is on.
+    @JvmField val SearchboxHighlightLayzee = DayNightColorToken(Neutral2_600.setLStar(92.0), Neutral1_800)
+
+    @JvmField val SearchboxHighlightLayzeeBlur = SearchboxHighlightLayzee.setAlpha(.54f)
+
     @JvmField val DotColor = Accent3_200
 
     @JvmField val FolderBackgroundColor = DayNightColorToken(Neutral1_50.setLStar(94.0), Neutral2_900.setLStar(12.0))

@@ -185,10 +185,17 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     showLens = lensIntent != null,
                 )
 
-                val backgroundColor = if (supportBlur) {
-                    ColorTokens.SearchboxHighlightBlur.resolveColor(context)
-                } else {
-                    ColorTokens.SearchboxHighlight.resolveColor(context)
+                val layzeeSearchPill = context.resources
+                    .getBoolean(R.bool.config_layzeela_search_pill_enabled)
+                val backgroundColor = when {
+                    supportBlur && layzeeSearchPill ->
+                        ColorTokens.SearchboxHighlightLayzeeBlur.resolveColor(context)
+                    supportBlur ->
+                        ColorTokens.SearchboxHighlightBlur.resolveColor(context)
+                    layzeeSearchPill ->
+                        ColorTokens.SearchboxHighlightLayzee.resolveColor(context)
+                    else ->
+                        ColorTokens.SearchboxHighlight.resolveColor(context)
                 }
 
                 val drawerOpacity = prefs.drawerOpacity.get()
