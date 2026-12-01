@@ -92,6 +92,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
 
     private val qsbMarginTopAdjusting = resources.getDimensionPixelSize(R.dimen.qsb_margin_top_adjusting)
     private val allAppsSearchVerticalOffset = resources.getDimensionPixelSize(R.dimen.all_apps_search_vertical_offset)
+    private val layzeeSearchBarTopOffset = resources.getDimensionPixelSize(R.dimen.layzee_search_bar_top_offset)
 
     private val launcher = context.launcher
     private val searchBarController = AllAppsSearchBarController()
@@ -547,7 +548,18 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                 launcher.deviceProfile.shouldShowAllAppsOnSheet() ->
                     resources.getDimensionPixelSize(R.dimen.bottom_sheet_handle_area_height)
 
-                else -> max(-allAppsSearchVerticalOffset, insets.top - qsbMarginTopAdjusting)
+                // Layzee: in the full-screen drawer the pill otherwise starts right below
+                // the status bar; add breathing room on top of the inset-based margin.
+                // This when is the only place the top margin is assigned and setInsets
+                // re-runs on every inset dispatch, so the offset cannot be overwritten.
+                // The floating bar is parented to the drag layer instead of the apps
+                // view and keeps the stock margin.
+                else -> max(-allAppsSearchVerticalOffset, insets.top - qsbMarginTopAdjusting) +
+                    if (::appsView.isInitialized && parent === appsView) {
+                        layzeeSearchBarTopOffset
+                    } else {
+                        0
+                    }
             }
         }
         requestLayout()

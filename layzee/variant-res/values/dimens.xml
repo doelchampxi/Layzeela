@@ -5,4 +5,9 @@
          off the screen edge). The drawer list reserves this plus the tab
          strip height, so the last row never slides underneath. -->
     <dimen name="layzee_detached_tabs_bottom_margin">28dp</dimen>
+
+    <!-- Layzee: extra breathing room above the drawer search bar, added on
+         top of its inset-based top margin so the pill does not hug the
+         status bar in the full-screen drawer. -->
+    <dimen name="layzee_search_bar_top_offset">10dp</dimen>
 </resources>
