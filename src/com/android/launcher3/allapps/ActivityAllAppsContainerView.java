@@ -1303,6 +1303,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                             + getResources().getDimensionPixelSize(
                                     R.dimen.layzee_detached_tabs_bottom_margin)
                     : 0;
+            if (tabsInUse && rvContainer == mHorizontalContainer) {
+                // Layzee: in horizontal mode the page dots ride at the bottom
+                // of this container, 25dp above its bottom edge (the
+                // indicator's 16dp bottom margin plus the 9dp of slack below
+                // the dots inside the 24dp indicator view), while the
+                // detached strip's labels only start about 26dp below the
+                // strip's top edge. Reserving the strip's full space here
+                // stacks both offsets into a dead band of about 51dp between
+                // the dots and the labels, against the ~26dp the search pill
+                // keeps above the first row. Let the container slide down by
+                // the descent dimen instead: the pager and the dots descend
+                // together, so the last row keeps its distance to the dots
+                // and the dots end up one top-sized gap above the labels.
+                // The vertical pager keeps the full reservation.
+                stripSpace = Math.max(0, stripSpace - getResources().getDimensionPixelSize(
+                        R.dimen.layzee_horizontal_footer_descent));
+            }
             if (lp.bottomMargin != stripSpace) {
                 lp.bottomMargin = stripSpace;
                 rvContainer.setLayoutParams(lp);

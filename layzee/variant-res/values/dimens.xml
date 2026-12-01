@@ -10,4 +10,17 @@
          top of its inset-based top margin so the pill does not hug the
          status bar in the full-screen drawer. -->
     <dimen name="layzee_search_bar_top_offset">10dp</dimen>
+
+    <!-- Layzee: how far the horizontal drawer's page area (and with it the
+         page dots) slides down toward the detached tab strip. The dots sit
+         25dp above the page area's bottom edge (16dp indicator margin plus
+         9dp of slack inside the 24dp indicator view) and the strip's labels
+         only start about 26dp below the strip's top edge, so reserving the
+         strip's full space stacks both offsets into a dead band of about
+         51dp between the dots and the labels, while the search pill keeps
+         only about 26dp above the first row. Sliding the whole page area
+         down by this amount makes the dots-to-labels gap match that top
+         gap; the last row descends with the dots because the page area
+         itself moves. -->
+    <dimen name="layzee_horizontal_footer_descent">27dp</dimen>
 </resources>
