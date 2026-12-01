@@ -15,12 +15,12 @@
             android:theme="@style/Theme.Layzeela.Splash"
             tools:replace="android:theme" />
 
-        <!-- Layzeela: the At a Glance app widget is not offered to other
-             launchers. Remove the upstream widget provider registration
-             for this variant only; other variants keep it. -->
-        <receiver
-            android:name="app.lawnchair.smartspace.SmartspaceAppWidgetProvider"
-            tools:node="remove" />
+        <!-- Layzeela: the At a Glance widget provider removal lives in
+             layzee/AndroidManifest-variant.xml, not here. This flavour
+             (channel dimension) is outranked by the "lawn" flavour (app
+             dimension) that declares the receiver, so the manifest merger
+             REJECTED a tools:node="remove" declared in this file; the
+             variant manifest outranks every flavour and is honoured. -->
     </application>
 
 </manifest>

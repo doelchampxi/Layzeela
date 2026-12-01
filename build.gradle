@@ -351,7 +351,14 @@ android {
         }
 
         lawnWithQuickstepLayzee {
-            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+            // Layzee-only variant manifest (copy of
+            // quickstep/AndroidManifest-launcher.xml plus the At a Glance
+            // widget provider removal). The removal must sit in the variant
+            // manifest: the "lawn" flavour (app dimension) outranks the
+            // "layzee" flavour (channel dimension), so the merger REJECTED
+            // the same tools:node="remove" when it was declared in the
+            // layzee flavour manifest.
+            manifest.srcFile "layzee/AndroidManifest-variant.xml"
             // Layzee overrides that must win over the "lawn" flavour's
             // lawnchair/res (the app dimension outranks the channel
             // dimension, so layzee/res alone loses those conflicts):
