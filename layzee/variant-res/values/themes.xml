@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Layzeela splash screen: tile-blue background with the white flat
+         G1 mascot centered, following the approved mockup. After the splash
+         the launcher continues with its normal AppTheme. -->
+    <style name="Theme.Layzeela.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/layzeela_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/layzeela_splash_mascot</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

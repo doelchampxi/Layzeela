@@ -24,4 +24,7 @@
          (IconShape.Sammy) instead of the system shape. -->
     <string name="config_default_icon_shape" translatable="false">sammy</string>
     <string name="config_default_folder_shape" translatable="false">sammy</string>
+    <!-- Layzeela shows its branded splash screen (tile-blue background,
+         white G1 mascot) via Theme.Layzeela.Splash. -->
+    <bool name="config_layzeela_splash_enabled">true</bool>
 </resources>

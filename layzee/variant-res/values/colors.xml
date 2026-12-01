@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Layzeela splash background: the tile blue sampled from the final
+         Layzeela app icon (LayzeeLauncher-final.png). -->
+    <color name="layzeela_splash_background">#2563EB</color>
+</resources>

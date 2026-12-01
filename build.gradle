@@ -451,6 +451,7 @@ dependencies {
 
     implementation libs.androidx.recyclerview
     implementation libs.androidx.preference.ktx
+    implementation libs.androidx.core.splashscreen
 
     implementation libs.javax.inject
     implementation libs.kotlinx.coroutines.android

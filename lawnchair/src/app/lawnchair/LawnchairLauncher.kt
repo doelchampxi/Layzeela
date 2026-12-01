@@ -28,6 +28,7 @@ import android.view.Display
 import android.view.View
 import android.view.ViewTreeObserver
 import android.window.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
@@ -158,6 +159,12 @@ class LawnchairLauncher : QuickstepLauncher() {
     val gestureController by unsafeLazy { GestureController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Layzeela: install the branded splash screen before the activity is
+        // created. The gate bool is true only in the Layzeela variant; other
+        // variants keep the platform default splash.
+        if (resources.getBoolean(R.bool.config_layzeela_splash_enabled)) {
+            installSplashScreen()
+        }
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
         super.onCreate(savedInstanceState)
 
