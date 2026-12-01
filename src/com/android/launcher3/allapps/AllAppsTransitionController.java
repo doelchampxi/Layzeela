@@ -30,7 +30,9 @@ import static com.android.launcher3.anim.PropertySetter.NO_ANIM_PROPERTY_SETTER;
 import static com.android.launcher3.states.StateAnimationConfig.ANIM_ALL_APPS_FADE;
 import static com.android.launcher3.states.StateAnimationConfig.ANIM_VERTICAL_PROGRESS;
 import static com.android.launcher3.util.SystemUiController.FLAG_DARK_NAV;
+import static com.android.launcher3.util.SystemUiController.FLAG_DARK_STATUS;
 import static com.android.launcher3.util.SystemUiController.FLAG_LIGHT_NAV;
+import static com.android.launcher3.util.SystemUiController.FLAG_LIGHT_STATUS;
 import static com.android.launcher3.util.SystemUiController.UI_STATE_ALL_APPS;
 
 import android.animation.Animator;
@@ -69,6 +71,7 @@ import com.google.android.msdl.data.model.MSDLToken;
 
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
  * Handles AllApps view transition.
@@ -273,8 +276,21 @@ public class AllAppsTransitionController
 
         boolean hasScrim = progress < NAV_BAR_COLOR_FORCE_UPDATE_THRESHOLD
                 && mLauncher.getAppsView().getNavBarScrimHeight() > 0;
-        mLauncher.getSystemUiController().updateUiState(
-                UI_STATE_ALL_APPS, hasScrim ? mNavScrimFlag : 0);
+        int flags = hasScrim ? mNavScrimFlag : 0;
+        if (progress < NAV_BAR_COLOR_FORCE_UPDATE_THRESHOLD) {
+            // Layzee: the full-screen drawer has no nav scrim, so the all-apps
+            // state would stay neutral for the status bar and its icons would
+            // keep the workspace appearance (driven by the wallpaper), staying
+            // white over a light drawer background. Drive the status part from
+            // the drawer background instead, the same check the drawer labels
+            // use. The nav part above is left exactly as computed from the
+            // scrim; mNavScrimFlag only ever carries nav bits, so the status
+            // bits combine without overlap. Outside this progress range the
+            // state falls back to the value above, unchanged.
+            flags |= LawnchairUtilsKt.isAllAppsBackgroundLight(mLauncher)
+                    ? FLAG_LIGHT_STATUS : FLAG_DARK_STATUS;
+        }
+        mLauncher.getSystemUiController().updateUiState(UI_STATE_ALL_APPS, flags);
     }
 
     public float getProgress() {
