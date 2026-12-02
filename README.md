@@ -1,32 +1,46 @@
-![Layzeela](banner.png)
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="120" alt="Layzeela icon">
+</p>
 
-# Layzeela
+<h1 align="center">Layzeela</h1>
 
-Layzeela is a personal Android launcher, forked from
-[Lawnchair](https://github.com/LawnchairLauncher/lawnchair) (16-dev) and
-reworked for one purpose: to feel as close to Samsung One UI as possible,
-while keeping the two things One UI Home itself does not let me do —
-customizing icons for work-profile apps, and renaming apps in the app
-drawer.
+<p align="center">
+  A personal Android launcher, forked from Lawnchair and reworked<br>
+  to feel as close to Samsung One UI as possible.
+</p>
 
-## Why this exists
+<p align="center">
+  <a href="https://github.com/doelchampxi/Layzeela/releases"><img src="https://img.shields.io/github/v/release/doelchampxi/Layzeela" alt="Latest release"></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPL_v3-blue.svg" alt="License: GPL v3"></a>
+  <a href="https://github.com/doelchampxi/Layzeela/actions/workflows/ci.yml"><img src="https://github.com/doelchampxi/Layzeela/actions/workflows/ci.yml/badge.svg" alt="Build status"></a>
+</p>
 
-On a Samsung phone, per-app icon customization lives in Theme Park, and
-Theme Park works per package: apps that exist only in the work profile
-never appear in its list, and the work copy of an app always shares the
-personal copy's icon. There is also no way to rename an app in the
-drawer. I use a work profile every day, so both limits were daily
-annoyances.
+<p align="center">
+  <img src="banner.png" alt="Layzeela" width="100%">
+</p>
 
-Layzeela removes them. Every app — Personal or Work — can get its own
-custom icon and its own name in the drawer, on top of a drawer that
-behaves like the One UI one I was already used to.
+<p align="center">
+  <a href="#download">Download</a> &bull;
+  <a href="#features">Features</a> &bull;
+  <a href="#screenshots">Screenshots</a> &bull;
+  <a href="#why-this-exists">Why this exists</a> &bull;
+  <a href="#privacy">Privacy</a> &bull;
+  <a href="#verify-the-apk">Verify the APK</a> &bull;
+  <a href="#build-from-source">Build from source</a> &bull;
+  <a href="#license">License</a>
+</p>
 
-This is a personal project, built for my own phone and my own habits.
-It is published in case it is useful to someone else; there is no
-support, roadmap, or feature promise attached to it.
+## Download
 
-## What is different from Lawnchair
+<p>
+  <a href="https://github.com/doelchampxi/Layzeela/releases"><img src="docs/assets/get-it-on-github.png" alt="Get it on GitHub" height="64"></a>
+</p>
+
+The signed APK is published on GitHub Releases, currently the only download channel. Layzeela can also be tracked with [Obtainium](https://github.com/ImranR98/Obtainium) straight from the Releases page, so new versions are picked up automatically.
+
+## Features
+
+What is different from Lawnchair:
 
 - **Horizontal paged app drawer** — pages you swipe sideways, like
   One UI, instead of one long vertical scroll. It is the default on
@@ -66,15 +80,40 @@ support, roadmap, or feature promise attached to it.
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg" width="180" alt="General settings"></a>
 </p>
 
-## Based on Lawnchair
+## Why this exists
 
-Layzeela is a modified fork of
-[Lawnchair](https://github.com/LawnchairLauncher/lawnchair) (16-dev,
-itself based on Launcher3 from Android 16), imported at upstream
-commit `06e326f` and then adapted. It is maintained by Abdul Kamsi
-and is not affiliated with the Lawnchair team.
+On a Samsung phone, per-app icon customization lives in Theme Park, and
+Theme Park works per package: apps that exist only in the work profile
+never appear in its list, and the work copy of an app always shares the
+personal copy's icon. There is also no way to rename an app in the
+drawer. I use a work profile every day, so both limits were daily
+annoyances.
 
-## Building
+Layzeela removes them. Every app — Personal or Work — can get its own
+custom icon and its own name in the drawer, on top of a drawer that
+behaves like the One UI one I was already used to.
+
+This is a personal project, built for my own phone and my own habits.
+It is published in case it is useful to someone else; there is no
+support, roadmap, or feature promise attached to it.
+
+## Privacy
+
+Your home screen layout, folders, custom icons and settings stay on your device. Layzeela has no accounts, and it ships no analytics or advertising of its own. As a launcher it can see the apps installed on your phone, which it needs in order to show them in the drawer.
+
+## Verify the APK
+
+- Package name: `app.layzee.launcher`
+- SHA-256 of the signing certificate:
+
+```text
+54:51:E3:A3:16:10:13:8B:50:53:F1:06:41:95:5B:87:
+C7:54:F3:92:98:D6:B2:3A:72:67:02:86:A4:1D:D2:BB
+```
+
+Every official Layzee app (Layzeefin, Layzeela, Layzeecon, Layzeemon) is signed with this same family certificate.
+
+## Build from source
 
 Requires JDK 21 and a recent Android SDK.
 
@@ -86,6 +125,23 @@ cd Layzeela
 
 The debug APK is written to
 `build/outputs/apk/lawnWithQuickstepLayzee/debug/`.
+
+## Tech stack
+
+- Kotlin and Java, based on Launcher3 from Android 16
+- Forked from Lawnchair 16-dev, imported at upstream commit `06e326f` and then adapted
+
+## Contributing
+
+Bug reports are welcome in the Issues tab. Pull requests are reviewed one at a time.
+
+## Based on Lawnchair
+
+Layzeela is a modified fork of
+[Lawnchair](https://github.com/LawnchairLauncher/lawnchair) (16-dev,
+itself based on Launcher3 from Android 16), imported at upstream
+commit `06e326f` and then adapted. It is maintained by Abdul Kamsi
+and is not affiliated with the Lawnchair team.
 
 ## License
 
