@@ -1,0 +1,38 @@
+Layzeela
+========
+
+Layzeela is a modified fork of Lawnchair, maintained by Abdul Kamsi.
+It is a personal project and is not affiliated with, sponsored, or
+endorsed by the Lawnchair team.
+
+Upstream projects
+-----------------
+
+Lawnchair (16-dev)
+  Copyright (c) 2024, Lawnchair
+  Source: https://github.com/LawnchairLauncher/lawnchair
+  Imported into this repository at upstream commit 06e326f
+  ("chore(deps): update gradle to v9.9.3 (#7615)") and then adapted.
+  Licensed under the GNU General Public License v3.0; see LICENSE.
+
+Launcher3 / Android Open Source Project
+  Copyright (c) 2005-2008, The Android Open Source Project
+  Lawnchair is itself based on Launcher3 from Android 16.
+  The Apache License 2.0 text that covers this code is preserved
+  in LICENSE.txt, and the original copyright and license notices in
+  the source files are unchanged.
+
+Layzee modifications
+--------------------
+
+Modifications and additions made for Layzeela (the app.layzee.launcher
+variant, its drawer, folder, and appearance features, and its branding)
+are Copyright (c) 2026 Abdul Kamsi and are licensed under the
+GNU General Public License v3.0; see LICENSE.
+
+Trademarks
+----------
+
+All product names, logos, and brands mentioned in this project are
+property of their respective owners. Their use here is for
+identification only and does not imply affiliation or endorsement.
