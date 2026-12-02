@@ -1,3 +1,5 @@
+![Layzeela](banner.png)
+
 # Layzeela
 
 Layzeela is a personal Android launcher, forked from
