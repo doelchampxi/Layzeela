@@ -78,6 +78,10 @@ What is different from Lawnchair:
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer.jpg" width="180" alt="App drawer"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/03-app-drawer-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-app-drawer-settings.jpg" width="180" alt="App drawer settings"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg" width="180" alt="General settings"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.jpg" width="180" alt="Home screen, light theme"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/06-drawer-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-drawer-light.jpg" width="180" alt="App drawer, light theme"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/07-app-drawer-settings-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-app-drawer-settings-light.jpg" width="180" alt="App drawer settings, light theme"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/08-general-settings-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-general-settings-light.jpg" width="180" alt="General settings, light theme"></a>
 </p>
 
 ## Why this exists
