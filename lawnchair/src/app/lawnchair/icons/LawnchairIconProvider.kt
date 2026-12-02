@@ -25,6 +25,7 @@ import android.os.UserManager
 import android.util.ArrayMap
 import android.util.Log
 import androidx.core.content.getSystemService
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.graphics.drawable.toDrawable
 import app.lawnchair.data.iconoverride.IconOverrideRepository
 import app.lawnchair.icons.iconpack.IconPack
@@ -35,15 +36,20 @@ import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.util.MultiSafeCloseable
 import app.lawnchair.util.isPackageInstalled
 import app.lawnchair.util.requireSystemService
+import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.R
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.dagger.LauncherAppSingleton
 import com.android.launcher3.graphics.ThemeManager
 import com.android.launcher3.icons.ClockDrawableWrapper
 import com.android.launcher3.icons.LauncherIconProvider
+import com.android.launcher3.icons.LauncherIcons
 import com.android.launcher3.icons.mono.ThemedIconDrawable
 import com.android.launcher3.util.ComponentKey
+import com.android.launcher3.util.Executors
 import com.android.launcher3.util.SafeCloseable
+import com.android.quickstep.RecentsModel
 import javax.inject.Inject
 import org.xmlpull.v1.XmlPullParser
 
@@ -232,12 +238,32 @@ class LawnchairIconProvider @Inject constructor(
             ""
         }
         return "$base|lc:" +
-            "ip=${iconPackPref.get()}," +
+            "ip=${iconPackState()}," +
             "tip=${themedIconSourcePref.get()}," +
             "ti=${prefs.themedIcons.get()}," +
             "dti=${prefs.drawerThemedIcons.get()}," +
             "fm=${prefs.forceIconMonochrome.get()}," +
             "ov=$overrideState"
+    }
+
+    /**
+     * State segment for the selected icon pack: its package plus version and
+     * last-update time. A pack update keeps the same package, so without the
+     * version stamp every cached icon's freshness id would stay unchanged and
+     * the icon cache would keep serving icons resolved against the old pack
+     * (e.g. apps the updated pack newly maps would stay unmapped). With the
+     * stamp, a pack update invalidates all cached icons exactly like
+     * switching to a different pack does.
+     */
+    private fun iconPackState(): String {
+        val packPackage = iconPackPref.get()
+        if (packPackage.isEmpty()) return ""
+        return try {
+            val info = context.packageManager.getPackageInfo(packPackage, 0)
+            "$packPackage#${PackageInfoCompat.getLongVersionCode(info)}@${info.lastUpdateTime}"
+        } catch (_: Exception) {
+            packPackage
+        }
     }
 
     override fun getThemeDataForPackage(packageName: String?): ThemeData? {
@@ -308,6 +334,7 @@ class LawnchairIconProvider @Inject constructor(
             add(super.registerIconChangeListener(callback, handler))
             add(IconPackChangeReceiver(context, handler, callback))
             add(LawniconsChangeReceiver(context, handler))
+            add(IconPackUpdateReceiver(context, handler))
         }
     }
 
@@ -426,6 +453,61 @@ class LawnchairIconProvider @Inject constructor(
                 _themeMap = null
             }
             updateSystemState()
+        }
+
+        override fun close() {
+            context.unregisterReceiver(this)
+        }
+    }
+
+    /**
+     * Watches the selected icon pack's own package. When the pack app is
+     * installed, updated, or removed, its content may have changed while no
+     * themed app changed, so nothing else invalidates the per-app icon cache
+     * entries that were resolved against it. Runs the same invalidation +
+     * reload as changing the icon pack preference (PreferenceManager's
+     * reloadIcons action); together with the pack version stamped into every
+     * app's freshness id (see [iconPackState]), the forced reload re-resolves
+     * all icons against the pack's current content.
+     */
+    private inner class IconPackUpdateReceiver(
+        private val context: Context,
+        handler: Handler,
+    ) : BroadcastReceiver(),
+        SafeCloseable {
+
+        init {
+            val filter = IntentFilter(ACTION_PACKAGE_ADDED)
+            filter.addAction(ACTION_PACKAGE_CHANGED)
+            filter.addAction(ACTION_PACKAGE_REMOVED)
+            filter.addDataScheme("package")
+            context.registerReceiver(this, filter, null, handler)
+        }
+
+        override fun onReceive(context: Context, intent: Intent) {
+            val packPackage = iconPackPref.get()
+            if (packPackage.isEmpty()) return
+            if (intent.data?.schemeSpecificPart != packPackage) return
+            // An update replaces the package: the removal half is immediately
+            // followed by an add with the new version already installed, so
+            // only react once, to the add.
+            if (intent.action == ACTION_PACKAGE_REMOVED &&
+                intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+            ) {
+                return
+            }
+            // The pack's parsed appfilter is cached per package; drop it so
+            // icon resolution re-reads the pack's current content.
+            iconPackProvider.invalidateIconPack(packPackage)
+            RecentsModel.INSTANCE.get(context).onThemeChanged()
+            Executors.MODEL_EXECUTOR.execute {
+                LauncherIcons.clearPool(context)
+                val appState = LauncherAppState.INSTANCE.get(context)
+                appState.iconCache.clearMemoryCache()
+                val idp = InvariantDeviceProfile.INSTANCE.get(context)
+                appState.iconCache.updateIconParams(idp.fillResIconDpi, idp.iconBitmapSize)
+                appState.model.forceReload()
+            }
         }
 
         override fun close() {

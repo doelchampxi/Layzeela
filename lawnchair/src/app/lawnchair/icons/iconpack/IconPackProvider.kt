@@ -43,6 +43,11 @@ class IconPackProvider @Inject constructor(
         }
     }
 
+    /** Drops the cached pack so the next lookup re-reads its (possibly updated) contents. */
+    fun invalidateIconPack(packageName: String) {
+        iconPacks.remove(packageName)
+    }
+
     fun getClockMetadata(iconEntry: IconEntry): ClockMetadata? {
         val iconPack = getIconPackOrSystem(iconEntry.packPackageName) ?: return null
         return iconPack.getClock(iconEntry)
