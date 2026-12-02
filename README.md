@@ -57,6 +57,15 @@ support, roadmap, or feature promise attached to it.
   widget, and several upstream extras are removed. What remains is
   credited below, as the license requires.
 
+## Screenshots
+
+<p>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.jpg" width="180" alt="Home screen"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer.jpg" width="180" alt="App drawer"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/03-app-drawer-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-app-drawer-settings.jpg" width="180" alt="App drawer settings"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg" width="180" alt="General settings"></a>
+</p>
+
 ## Based on Lawnchair
 
 Layzeela is a modified fork of
