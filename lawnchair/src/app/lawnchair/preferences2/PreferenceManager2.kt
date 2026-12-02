@@ -31,6 +31,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.allapps.AppDrawerMode
 import app.lawnchair.allapps.AppDrawerSortMode
 import app.lawnchair.allapps.DrawerTabPosition
+import app.lawnchair.allapps.SearchPillAppearance
 import app.lawnchair.folder.FolderPreviewStyle
 import app.lawnchair.data.Converters
 import app.lawnchair.font.FontCache
@@ -508,6 +509,17 @@ class PreferenceManager2 @Inject constructor(
 
     val isDrawerTabAtBottom: Boolean
         get() = drawerTabPosition.firstBlocking() == DrawerTabPosition.BOTTOM
+
+    // Layzee: drawer search bar appearance. Auto follows the resolved drawer
+    // background; Light and Dark force the search bar's color set, which fixes
+    // the light pill washing out on light-gray drawer backgrounds.
+    val drawerSearchPillAppearance = preference(
+        key = stringPreferencesKey(name = "drawer_search_pill_appearance"),
+        defaultValue = SearchPillAppearance.AUTO,
+        parse = { SearchPillAppearance.fromString(it) },
+        save = { it.toString() },
+        onSet = { reloadHelper.recreate() },
+    )
 
     // Layzee: folder preview style, 3x3 grid by default.
     val folderPreviewStyle = preference(

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.allapps.AppDrawerMode
 import app.lawnchair.allapps.AppDrawerSortMode
 import app.lawnchair.allapps.DrawerTabPosition
+import app.lawnchair.allapps.SearchPillAppearance
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -102,6 +103,11 @@ fun AppDrawerPreferences(
                 adapter = prefs2.drawerTabPosition.getAdapter(),
                 entries = DrawerTabPosition.entries(),
                 label = stringResource(id = R.string.drawer_tab_position_title),
+            )
+            ListPreference(
+                adapter = prefs2.drawerSearchPillAppearance.getAdapter(),
+                entries = SearchPillAppearance.entries(),
+                label = stringResource(id = R.string.search_bar_appearance_title),
             )
             val sortModeAdapter = prefs2.drawerSortMode.getAdapter()
             ListPreference(

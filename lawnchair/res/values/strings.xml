@@ -919,6 +919,11 @@
     <string name="tab_position_top">Top</string>
     <string name="tab_position_bottom">Bottom</string>
 
+    <string name="search_bar_appearance_title">Search bar appearance</string>
+    <string name="search_bar_appearance_auto">Auto</string>
+    <string name="search_bar_appearance_light">Light</string>
+    <string name="search_bar_appearance_dark">Dark</string>
+
     <string name="folder_preview_style_title">Folder preview</string>
     <string name="folder_preview_grid">3 × 3 grid</string>
     <string name="folder_preview_classic">Classic</string>

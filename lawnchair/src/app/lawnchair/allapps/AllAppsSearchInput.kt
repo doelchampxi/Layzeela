@@ -12,6 +12,7 @@ import android.text.Spanned.SPAN_POINT_MARK
 import android.text.method.TextKeyListener
 import android.text.style.ForegroundColorSpan
 import android.util.AttributeSet
+import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -21,13 +22,16 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.ViewCompat
 import androidx.core.view.isGone
@@ -38,6 +42,7 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.launcher
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.firstCached
@@ -55,7 +60,9 @@ import app.lawnchair.search.LawnchairRecentSuggestionProvider
 import app.lawnchair.search.algorithms.LawnchairSearchAlgorithm
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.ui.theme.LawnchairTheme
+import app.lawnchair.ui.theme.isSelectedThemeDark
 import app.lawnchair.util.ProvideLifecycleState
+import app.lawnchair.util.isAllAppsBackgroundLight
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener
 import com.android.launcher3.Insettable
@@ -120,6 +127,10 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
     private val suggestionsRecent = SearchRecentSuggestions(launcher, LawnchairRecentSuggestionProvider.AUTHORITY, LawnchairRecentSuggestionProvider.MODE)
     private val prefs = PreferenceManager.getInstance(launcher)
     private val prefs2 = PreferenceManager2.getInstance(launcher)
+
+    // Layzee: the themed context the drawer search bar colors currently resolve
+    // against when a light/dark set is forced; null keeps the stock context.
+    private var qsbColorContext: Context? = null
 
     private var initialPaddingLeft: Int = 0
     private var initialPaddingRight: Int = 0
@@ -188,15 +199,51 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
 
                 val layzeeSearchPill = context.resources
                     .getBoolean(R.bool.config_layzeela_search_pill_enabled)
+                val searchPillAppearance by prefs2.drawerSearchPillAppearance.asState()
+                // Observed so AUTO re-evaluates when the drawer background changes.
+                val drawerBackgroundColor by prefs2.appDrawerBackgroundColor.asState()
+                val drawerOpacityState by prefs.drawerOpacity.observeAsState()
+                // Whether the search bar uses its dark color set; null leaves the
+                // stock theme-driven behavior untouched (non-Layzeela variants).
+                val qsbDark = remember(
+                    layzeeSearchPill,
+                    searchPillAppearance,
+                    drawerBackgroundColor,
+                    drawerOpacityState,
+                ) {
+                    when {
+                        !layzeeSearchPill -> null
+                        searchPillAppearance == SearchPillAppearance.LIGHT -> false
+                        searchPillAppearance == SearchPillAppearance.DARK -> true
+                        // AUTO follows the resolved drawer background, like the
+                        // drawer labels, profile tabs and status bar icons do.
+                        else -> !isAllAppsBackgroundLight(context)
+                    }
+                }
+                // Every search bar color resolves against this context, so the
+                // pill fill, the icon tints and the text flip as one set: when a
+                // set is forced it wraps the activity context in the light or
+                // dark counterpart of the current launcher theme.
+                val qsbContext = remember(context, qsbDark) {
+                    qsbDark?.let { searchPillThemedContext(context, it) } ?: context
+                }
+
+                SideEffect {
+                    qsbColorContext = if (qsbDark != null) qsbContext else null
+                    if (qsbDark != null) {
+                        applySearchTextColors(qsbContext)
+                    }
+                }
+
                 val backgroundColor = when {
                     supportBlur && layzeeSearchPill ->
-                        ColorTokens.SearchboxHighlightLayzeeBlur.resolveColor(context)
+                        ColorTokens.SearchboxHighlightLayzeeBlur.resolveColor(qsbContext)
                     supportBlur ->
-                        ColorTokens.SearchboxHighlightBlur.resolveColor(context)
+                        ColorTokens.SearchboxHighlightBlur.resolveColor(qsbContext)
                     layzeeSearchPill ->
-                        ColorTokens.SearchboxHighlightLayzee.resolveColor(context)
+                        ColorTokens.SearchboxHighlightLayzee.resolveColor(qsbContext)
                     else ->
-                        ColorTokens.SearchboxHighlight.resolveColor(context)
+                        ColorTokens.SearchboxHighlight.resolveColor(qsbContext)
                 }
 
                 val drawerOpacity = prefs.drawerOpacity.get()
@@ -207,7 +254,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
 
                 // Ignore other theme attributes to preserve existing behavior
                 val style = buildQsbStyle(
-                    context = context,
+                    context = qsbContext,
                     themed = themedQsb,
                     backgroundColor = backgroundColor,
                     backgroundAlpha = backgroundAlpha,
@@ -251,13 +298,18 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     },
                 )
 
-                LawnchairTheme {
-                    ProvideLifecycleState {
-                        LawnQsbUi(
-                            state = state,
-                            style = style,
-                            actions = actions,
-                        )
+                LawnchairTheme(darkTheme = qsbDark ?: isSelectedThemeDark) {
+                    // The themed icon painters resolve their tint tokens through
+                    // LocalContext, so providing the (possibly forced) context
+                    // flips the icons together with the fill and text colors.
+                    CompositionLocalProvider(LocalContext provides qsbContext) {
+                        ProvideLifecycleState {
+                            LawnQsbUi(
+                                state = state,
+                                style = style,
+                                actions = actions,
+                            )
+                        }
                     }
                 }
             }
@@ -368,6 +420,21 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
         }
     }
 
+    /**
+     * Layzee: applies the input and hint text colors of the themed context the
+     * drawer search bar currently resolves against, so the text flips together
+     * with the pill fill and the icon tints when a light or dark set is forced.
+     * The colors are the theme attributes the corresponding launcher theme
+     * already resolves today; nothing new is introduced.
+     */
+    private fun applySearchTextColors(themedContext: Context) {
+        val textColor = Themes.getAttrColor(themedContext, android.R.attr.textColorPrimary)
+        val hintColor = Themes.getAttrColor(themedContext, android.R.attr.textColorTertiary)
+        input.setTextColor(textColor)
+        input.setHintTextColor(hintColor)
+        hint.setTextColor(hintColor)
+    }
+
     private fun animateHintVisibility(visible: Boolean) {
         val targetAlpha = if (visible) 1f else 0f
         val duration = if (visible) 300L else 200L
@@ -424,7 +491,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
             focusedLowerCase.matches(Regex("^[\\x00-\\x7F]*$")) &&
             focusedLowerCase.startsWith(inputLowerCase)
         ) {
-            val hintColor = Themes.getAttrColor(context, android.R.attr.textColorTertiary)
+            val hintColor = Themes.getAttrColor(qsbColorContext ?: context, android.R.attr.textColorTertiary)
             val hintText = SpannableStringBuilder(inputString)
                 .append(focusedLowerCase.substring(inputLowerCase.length))
             hintText.setSpan(ForegroundColorSpan(Color.TRANSPARENT), 0, inputLowerCase.length, SPAN_POINT_MARK)
@@ -604,4 +671,29 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
         invalidate()
         requestLayout()
     }
+}
+
+/**
+ * Layzee: returns a context themed with the light or dark counterpart of the
+ * current launcher theme, preserving its DarkText / DarkMainColor variant, or
+ * the context itself when it already is in the requested family. Color tokens
+ * pick their variant from the theme's uiColorMode attribute, so resolving the
+ * drawer search bar's colors against the returned context flips the whole set
+ * at once while every value stays the one that theme already uses.
+ */
+private fun searchPillThemedContext(context: Context, dark: Boolean): Context {
+    val targetTheme = when (Themes.getActivityThemeRes(context)) {
+        R.style.AppTheme -> if (dark) R.style.AppTheme_Dark else return context
+        R.style.AppTheme_DarkText ->
+            if (dark) R.style.AppTheme_Dark_DarkText else return context
+        R.style.AppTheme_DarkMainColor ->
+            if (dark) R.style.AppTheme_Dark_DarkMainColor else return context
+        R.style.AppTheme_Dark -> if (dark) return context else R.style.AppTheme
+        R.style.AppTheme_Dark_DarkText ->
+            if (dark) return context else R.style.AppTheme_DarkText
+        R.style.AppTheme_Dark_DarkMainColor ->
+            if (dark) return context else R.style.AppTheme_DarkMainColor
+        else -> if (dark) R.style.AppTheme_Dark else R.style.AppTheme
+    }
+    return ContextThemeWrapper(context, targetTheme)
 }
