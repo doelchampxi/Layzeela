@@ -342,6 +342,8 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
         }
 
         if (canReuseViews) {
+            // Layzee: resolved lazily, only if a folder icon actually needs rebinding.
+            var folderLauncher: Launcher? = null
             for (pageIdx in 0 until pageCount) {
                 val pageGrid = getChildAt(pageIdx) as? AllAppsPageGrid ?: continue
                 val startIdx = pageIdx * itemsPerPage
@@ -359,6 +361,25 @@ class AllAppsHorizontalPagedView @JvmOverloads constructor(
                         child.setSkipUserBadge(!list.hasSearchResults() && (list.isWorkAppsList || isWorkProfile))
                         child.applyFromApplicationInfo(item.itemInfo)
                         child.tag = item.itemInfo
+                    } else if (child is FolderIcon && item.folderInfo != null) {
+                        // Layzee: a folder icon's preview drawables are snapshots
+                        // taken when the icon was inflated, so reusing the view
+                        // leaves member apps' old icons in the preview after an
+                        // icon change. Re-inflate it from the current folder info
+                        // exactly like populateGridWithItems does and swap it in
+                        // at the same grid position.
+                        val launcher = folderLauncher
+                            ?: (activityContext as? Launcher ?: Launcher.getLauncher(context))
+                                .also { folderLauncher = it }
+                        val folderIcon = FolderIcon.inflateFolderAndIcon(
+                            R.layout.all_apps_folder_icon,
+                            launcher,
+                            pageGrid,
+                            item.folderInfo,
+                        )
+                        folderIcon.setOnLongClickListener(activityContext.allAppsItemLongClickListener)
+                        pageGrid.removeViewAt(childIdx)
+                        pageGrid.addView(folderIcon, childIdx)
                     }
                     childIdx++
                 }

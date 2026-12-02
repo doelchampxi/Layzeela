@@ -160,6 +160,15 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
          * as well. Returning true will prevent redrawing of thee item.
          */
         public boolean isContentSame(AdapterItem other) {
+            // LC-Fix: Folder items keep their data in folderInfo and always have a
+            // null itemInfo, so the check below would always report them unchanged
+            // and DiffUtil would never rebind them (a member app's changed icon
+            // would stay stale in the folder preview). Report folder contents as
+            // changed, like app items, so the holder rebinds and re-inflates the
+            // folder icon from the current folderInfo.
+            if (viewType == VIEW_TYPE_FOLDER) {
+                return false;
+            }
             return itemInfo == null && other.itemInfo == null;
         }
 
