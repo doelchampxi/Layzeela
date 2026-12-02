@@ -2,28 +2,20 @@
 
 ## Supported versions
 
-> [!WARNING]
-> [Lawnchair Legacy](https://play.google.com/store/apps/details?id=ch.deletescape.lawnchair.plah) is **unsupported**. Use the newer versions instead.
-
-The latest version of Lawnchair is the only supported version.
+Layzeela is a personal project, maintained by one person in his spare time. Only the latest release is supported with security fixes.
 
 | Version        | Supported          |
-|----------------|--------------------|
-| Nightly build  | :white_check_mark: |
-| 16             | :white_check_mark: |
-| 15             | :x:                |
-| 14             | :x:                |
-| 13             | :x:                |
-| 12.1           | :x:                |
-| 12             | :x:                |
-| 11             | :x:                |
-| Older (Legacy) | :x:                |
+| -------------- | ------------------ |
+| Latest release | :white_check_mark: |
+| Older releases | :x:                |
 
 ## Reporting security issues
 
-We appreciate your efforts to responsibly disclose your findings and will make every effort to
-acknowledge your contributions.
+Please do not open a public issue for a security problem. Report it privately instead:
 
-To report an issue, please file a [security advisory on GitHub](https://github.com/LawnchairLauncher/lawnchair/security/advisories/new).
+- File a [security advisory on GitHub](https://github.com/doelchampxi/Layzeela/security/advisories/new), or
+- Email layzeedev@doelchampxi.anonaddy.com
 
-We'll endeavor to respond quickly, and will keep you updated throughout the process.
+I will try to respond as quickly as I can.
+
+Layzeela is based on Lawnchair. If the problem is in upstream Lawnchair code, it likely affects Lawnchair too, so reporting it there as well helps everyone.
