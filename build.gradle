@@ -8,7 +8,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.android.test) apply false
-    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
@@ -270,25 +269,13 @@ android {
             minSdk = 26
         }
 
-        github {
-            applicationId 'app.lawnchair'
-            dimension "channel"
-        }
-
-        nightly {
-            applicationId 'app.lawnchair.nightly'
-            dimension "channel"
-        }
-
-        play {
-            applicationId "app.lawnchair.play"
-            dimension "channel"
-            isDefault true
-        }
-
+        // The upstream github, nightly and play channels are removed:
+        // this fork only ever builds the layzee channel.
         layzee {
             applicationId 'app.layzee.launcher'
             dimension "channel"
+            isDefault true
+            buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${version}.${releaseName}\""
         }
 
         configureEach {
@@ -324,30 +311,9 @@ android {
             }
         }
 
-        github {
-            manifest.srcFile "github/AndroidManifest.xml"
-        }
-
-        nightly {
-            manifest.srcFile "nightly/AndroidManifest.xml"
-            res.srcDirs = ["nightly/res"]
-        }
-
         layzee {
             manifest.srcFile "layzee/AndroidManifest.xml"
             res.srcDirs = ["layzee/res"]
-        }
-
-        lawnWithQuickstepGithub {
-            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
-        }
-
-        lawnWithQuickstepNightly {
-            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
-        }
-
-        lawnWithQuickstepPlay {
-            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
         lawnWithQuickstepLayzee {
@@ -380,7 +346,14 @@ androidComponents {
     onVariants(selector().all()) { variant ->
         def channel = variant.productFlavors.last().second
         variant.outputs.forEach { output ->
-            output.outputFileName.set("Lawnchair.${output.versionName.get()}.$channel.${variant.buildType}.apk")
+            if (channel == "layzee") {
+                // Layzeela always reports its release version name; the
+                // upstream "Dev.(commit)" stamp only makes sense for
+                // Lawnchair's own CI release train.
+                output.versionName.set("${version}.${releaseName}")
+            }
+            def filePrefix = channel == "layzee" ? "Layzeela" : "Lawnchair"
+            output.outputFileName.set("${filePrefix}.${output.versionName.get()}.$channel.${variant.buildType}.apk")
         }
 
         // Lawnchair-TODO: A better way to sync proto file to the IDE preventing missing or outdated result. Please remove if this is the best solution we have right now
@@ -391,12 +364,6 @@ androidComponents {
             .asFile
         variant.sources.java.addStaticSourceDirectory(generatedProtoJavaDir.absolutePath)
     }
-}
-
-baselineProfile {
-    saveInSrc = true
-    mergeIntoMain = true
-    automaticGenerationDuringBuild = false
 }
 
 composeCompiler {
@@ -449,12 +416,10 @@ dependencies {
     implementation fileTree(dir: FRAMEWORK_PREBUILTS_DIR, include: 'SystemUI-statsd-16.jar')
     implementation fileTree(dir: FRAMEWORK_PREBUILTS_DIR, include: 'WindowManager-Shell-16.jar')
     withQuickstepCompileOnly fileTree(dir: FRAMEWORK_PREBUILTS_DIR, include: 'framework-16.jar')
-    baselineProfile projects.baselineProfile
 
     coreLibraryDesugaring libs.android.desugarJdkLibs
 
     implementation libs.androidx.profileinstaller
-    baselineProfile projects.baselineProfile
 
     implementation libs.androidx.recyclerview
     implementation libs.androidx.preference.ktx

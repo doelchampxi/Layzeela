@@ -28,7 +28,7 @@ develocity {
     }
 }
 
-rootProject.name = "lawnchair"
+rootProject.name = "Layzeela"
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
@@ -108,7 +108,8 @@ include ':compatLib:compatLibVU'
 include ':compatLib:compatLibVV'
 include ':compatLib:compatLibVBaklava'
 
-include ':baseline-profile'
+// The upstream baseline-profile producer project is not included:
+// this fork does not generate baseline profiles.
 
 include ':androidx-lib'
 include ':flags'
