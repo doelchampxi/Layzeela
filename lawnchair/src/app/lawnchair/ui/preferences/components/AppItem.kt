@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.placeholder.PlaceholderHighlight
 import app.lawnchair.ui.placeholder.fade
@@ -59,7 +60,15 @@ fun AppItem(
                 modifier = Modifier.size(30.dp),
             )
         },
-        title = { Text(text = label) },
+        title = {
+            // Layzee: long app names are cut with an ellipsis instead of
+            // running into the row's trailing widget (the drag handle).
+            Text(
+                text = label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
     )
 }
 

@@ -20,12 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import app.lawnchair.folder.FolderPreviewStyle
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
@@ -59,6 +61,13 @@ fun FolderPreferences(
                 endWidget = {
                     IconShapePreview(iconShape = folderIconShapeAdapter.state.value)
                 },
+            )
+            // Layzee: the folder preview style lives here, with the other
+            // folder settings, instead of in General > Icons.
+            ListPreference(
+                adapter = prefs2.folderPreviewStyle.getAdapter(),
+                entries = FolderPreviewStyle.entries(),
+                label = stringResource(id = R.string.folder_preview_style_title),
             )
             ColorPreference(preference = prefs2.folderColor)
             ColorPreference(preference = prefs2.folderPreviewColor)

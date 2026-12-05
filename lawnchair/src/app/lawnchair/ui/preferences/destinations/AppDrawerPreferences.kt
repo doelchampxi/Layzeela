@@ -104,11 +104,6 @@ fun AppDrawerPreferences(
                 entries = DrawerTabPosition.entries(),
                 label = stringResource(id = R.string.drawer_tab_position_title),
             )
-            ListPreference(
-                adapter = prefs2.drawerSearchPillAppearance.getAdapter(),
-                entries = SearchPillAppearance.entries(),
-                label = stringResource(id = R.string.search_bar_appearance_title),
-            )
             val sortModeAdapter = prefs2.drawerSortMode.getAdapter()
             ListPreference(
                 adapter = sortModeAdapter,
@@ -125,6 +120,13 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.hidden_apps_label),
                 destination = AppDrawerHiddenApps,
                 subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
+            )
+            // Layzee: the search bar appearance sits directly next to the
+            // search bar settings, instead of several rows above them.
+            ListPreference(
+                adapter = prefs2.drawerSearchPillAppearance.getAdapter(),
+                entries = SearchPillAppearance.entries(),
+                label = stringResource(id = R.string.search_bar_appearance_title),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
             AppDrawerHapticFeedbackPreference()

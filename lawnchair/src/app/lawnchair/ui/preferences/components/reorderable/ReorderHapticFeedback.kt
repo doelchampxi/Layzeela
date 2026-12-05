@@ -5,9 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import com.android.launcher3.util.MSDLPlayerWrapper
-import com.google.android.msdl.data.model.MSDLToken
 
 enum class ReorderHapticFeedbackType {
     START,
@@ -22,24 +19,10 @@ interface ReorderHapticFeedback {
 
 @Composable
 fun rememberReorderHapticFeedback(): ReorderHapticFeedback {
-    val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
-
-    val reorderHapticFeedback = remember {
-        object : ReorderHapticFeedback {
-            override fun performHapticFeedback(type: ReorderHapticFeedbackType) {
-                mMSDLPlayerWrapper.playToken(
-                    when (type) {
-                        ReorderHapticFeedbackType.START -> MSDLToken.START
-                        ReorderHapticFeedbackType.MOVE -> MSDLToken.DRAG_INDICATOR_DISCRETE
-                        ReorderHapticFeedbackType.END -> MSDLToken.STOP
-                        ReorderHapticFeedbackType.CANCEL -> MSDLToken.CANCEL
-                    },
-                )
-            }
-        }
-    }
-
-    return reorderHapticFeedback
+    // Layzee: drag haptics are disabled. Dragging lists (Arrange apps and
+    // the other reorderable lists) must not vibrate; the item lifting and
+    // changing colour while it is held is the drag signal instead.
+    return remember { object : ReorderHapticFeedback {} }
 }
 
 @Composable

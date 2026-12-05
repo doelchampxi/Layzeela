@@ -16,6 +16,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -49,7 +50,11 @@ fun ReorderablePreferenceItem(
             )
         },
         colors = if (isDragging) {
-            CardDefaults.elevatedCardColors()
+            // Layzee: the held item lifts and turns a clearly different
+            // colour while dragging, replacing the removed drag haptics.
+            CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
         } else {
             CardDefaults.cardColors(
                 containerColor = preferenceGroupColor(),
@@ -131,6 +136,7 @@ fun ReorderableDragHandle(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     isDraggable: Boolean = true,
+    tint: Color? = null,
 ) {
     IconButton(
         modifier = modifier,
@@ -142,6 +148,7 @@ fun ReorderableDragHandle(
             imageVector = Icons.Rounded.DragHandle,
             contentDescription = "Drag indicator",
             modifier = Modifier.width(24.dp),
+            tint = tint ?: LocalContentColor.current,
         )
     }
 }
@@ -154,6 +161,7 @@ fun ReorderableDragHandle(
     isDraggable: Boolean = true,
     onDragStart: () -> Unit = {},
     onDragStop: () -> Unit = {},
+    isDragging: Boolean = false,
 ) {
     ObserveReorderHapticFeedback(interactionSource)
 
@@ -171,6 +179,7 @@ fun ReorderableDragHandle(
         },
         interactionSource = interactionSource,
         isDraggable = isDraggable,
+        tint = if (isDragging) MaterialTheme.colorScheme.primary else null,
     )
 }
 
@@ -182,6 +191,7 @@ fun ReorderableDragHandle(
     isDraggable: Boolean = true,
     onDragStart: () -> Unit = {},
     onDragStop: () -> Unit = {},
+    isDragging: Boolean = false,
 ) {
     ObserveReorderHapticFeedback(interactionSource)
 
@@ -199,5 +209,6 @@ fun ReorderableDragHandle(
         },
         interactionSource = interactionSource,
         isDraggable = isDraggable,
+        tint = if (isDragging) MaterialTheme.colorScheme.primary else null,
     )
 }

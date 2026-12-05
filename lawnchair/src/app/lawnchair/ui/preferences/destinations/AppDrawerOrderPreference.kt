@@ -118,15 +118,18 @@ private fun AppProfileOrderSection(
         items = apps,
         defaultList = alphabetical,
         onOrderChange = onOrderChange,
-    ) { app, _, _ ->
+    ) { app, _, isDragging ->
         val interactionSource = remember { MutableInteractionSource() }
         AppItem(
             app = app,
             onClick = {},
-            widget = {
+            // Layzee: the drag handle sits on the right end of the row,
+            // and turns the accent colour while the item is being dragged.
+            endWidget = {
                 ReorderableDragHandle(
                     interactionSource = interactionSource,
                     scope = this,
+                    isDragging = isDragging,
                 )
             },
         )
