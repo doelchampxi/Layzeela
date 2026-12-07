@@ -76,7 +76,6 @@ fun SearchProviderPreferenceScreen(
     ) {
         when (provider) {
             SearchProviderId.CONTACTS -> ContactsSearchProvider()
-            SearchProviderId.FILES -> FileSearchProvider()
             else -> GenericSearchProviderPreference(provider)
         }
     }

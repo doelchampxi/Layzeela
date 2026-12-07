@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.not
@@ -24,7 +23,6 @@ import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.TwoTargetSwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.navigation.SearchProviderPreference
-import app.lawnchair.util.FileAccessManager
 import com.android.launcher3.R
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -181,18 +179,6 @@ private fun LocalSearchSettings(
         description = stringResource(id = R.string.search_pref_result_contacts_description),
         onClick = {
             navController.navigate(SearchProviderPreference(SearchProviderId.CONTACTS))
-        },
-    )
-    val filesAdapter = prefs.searchResultFilesToggle.getAdapter()
-    val filesEnabled = remember { FileAccessManager.getInstance(context) }.hasAnyPermission.collectAsStateWithLifecycle().value
-    TwoTargetSwitchPreference(
-        checked = filesEnabled && filesAdapter.state.value,
-        onCheckedChange = filesAdapter::onChange,
-        switchEnabled = filesEnabled,
-        label = stringResource(R.string.search_pref_result_files_title),
-        description = stringResource(R.string.search_pref_result_files_description),
-        onClick = {
-            navController.navigate(SearchProviderPreference(SearchProviderId.FILES))
         },
     )
     TwoTargetSwitchPreference(

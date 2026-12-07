@@ -115,9 +115,6 @@
     <string name="pref_key_swipe_right" translatable="false">pref_swipe_right</string>
     <string name="pref_key_swipe_left" translatable="false">pref_swipe_left</string>
 
-    <!-- Live information endpoint -->
-    <string name="config_default_live_information_endpoint" translatable="false">https://lawnchair.app/live-information.json</string>
-
     <bool name="config_default_show_hotseat">true</bool>
     <!-- Branded splash screen gate: only the Layzeela variant turns this on
          (layzee/variant-res). Other variants keep the platform splash. -->
@@ -164,8 +161,6 @@
     <bool name="config_default_smartspace_show_date">true</bool>
     <bool name="config_default_smartspace_show_time">false</bool>
     <bool name="config_default_perform_wide_search">true</bool>
-    <bool name="config_default_live_information_enabled">true</bool>
-    <bool name="config_default_live_information_show_announcements">true</bool>
     <bool name="config_default_enable_dot_pagination">true</bool>
     <bool name="config_default_enable_material_u_popup">true</bool>
     <bool name="config_default_enable_two_line_allapps">false</bool>
