@@ -279,9 +279,10 @@ public class PreviewItemManager {
     void onFolderClose(int currentPage) {
         // Snap back to the first-page preview immediately. The previous slide animation
         // showed a solid preview background while icons rearranged for ~400ms after close.
-        if (currentPage != 0) {
-            updatePreviewItems(false);
-        }
+        // Layzee: always rebuild, even on the first page. The cached preview params can
+        // be stale (built while the 2x2 geometry was active), so a first-page folder
+        // would otherwise reveal a 2x2 preview that pops to 3x3 a moment later.
+        updatePreviewItems(false);
         onParamsChanged();
     }
 
