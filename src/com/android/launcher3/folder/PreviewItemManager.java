@@ -56,6 +56,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.preferences2.PreferenceManager2;
 
 /**
  * Manages the drawing and animations of {@link PreviewItemDrawingParams} for a
@@ -282,8 +283,37 @@ public class PreviewItemManager {
         // Layzee: always rebuild, even on the first page. The cached preview params can
         // be stale (built while the 2x2 geometry was active), so a first-page folder
         // would otherwise reveal a 2x2 preview that pops to 3x3 a moment later.
+        //
+        // Layzee: the stale preview is not just stale params. A folder icon built while
+        // the classic preview was active keeps the classic 2x2 layout rule for its whole
+        // lifetime, so rebuilding params alone still draws 4 big icons. Sync the rule
+        // with the current preference before rebuilding, so the revealed icon is
+        // already 3x3 instead of popping when the drawer re-inflates it.
+        syncPreviewLayoutRule();
         updatePreviewItems(false);
         onParamsChanged();
+    }
+
+    private void syncPreviewLayoutRule() {
+        boolean gridPreview = PreferenceManager2.getInstance(mContext).isFolderPreviewGrid();
+        boolean isGrid = mIcon.mPreviewLayoutRule instanceof GridFolderIconLayoutRule;
+        if (gridPreview == isGrid) {
+            return;
+        }
+        mIcon.mPreviewLayoutRule = gridPreview
+                ? new GridFolderIconLayoutRule() : new ClippedFolderIconLayoutRule();
+        FolderGridOrganizer.setGridPreviewEnabled(gridPreview);
+        // The new rule has no geometry yet. Initialize it with the current icon
+        // geometry (same values computePreviewDrawingParams uses) so the rebuild
+        // below positions the items correctly.
+        if (mIcon.mBackground.previewSize > 0) {
+            float intrinsicSize = mReferenceDrawable != null ? mIntrinsicIconSize : mIconSize;
+            mIcon.mPreviewLayoutRule.init(
+                    mIcon.mBackground.previewSize,
+                    intrinsicSize,
+                    Utilities.isRtl(mIcon.getResources()),
+                    mIcon.mActivity.getDeviceProfile().numFolderColumns);
+        }
     }
 
     void updatePreviewItems(boolean animate) {

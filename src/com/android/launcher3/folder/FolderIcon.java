@@ -759,6 +759,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     public void onFolderClose(int currentPage) {
         mPreviewItemManager.onFolderClose(currentPage);
+        // Keep the cached preview list in sync too (it feeds drop animations).
+        updatePreviewItems(false);
     }
 
     @Override
