@@ -88,9 +88,12 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         boolean mAllowWidgetOverlap = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getAllowWidgetOverlap());
-        setClipChildren(!mAllowWidgetOverlap);
-        setClipToPadding(!mAllowWidgetOverlap);
-        setClipToOutline(!mAllowWidgetOverlap);
+        // Folder pages must never clip to the container bounds: during the folder close
+        // animation the items move past the container edge on their way to the preview tile.
+        boolean clip = !mAllowWidgetOverlap && mContainerType != CellLayout.FOLDER;
+        setClipChildren(clip);
+        setClipToPadding(clip);
+        setClipToOutline(clip);
     }
 
     public void setCellDimensions(int cellWidth, int cellHeight, int countX, int countY,
