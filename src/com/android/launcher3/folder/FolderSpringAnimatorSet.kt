@@ -341,9 +341,12 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
                         isReversed = !isOpening,
                     )
                 )
-                if (!isOpening) {
+                if (!isOpening && folder.isInAppDrawer()) {
                     // Clip reveal for folder content icons.
                     // Only necessary while closing, where content is not affected by clipPath.
+                    // Workspace folders skip this clip: their pages use folder cell
+                    // dimensions rather than the AllApps cell size, and the resulting
+                    // reveal geometry clips the corner items while the folder closes.
                     animatorSet.play(
                         shapeDelegate.createRevealAnimator(
                             target = folder.content,
