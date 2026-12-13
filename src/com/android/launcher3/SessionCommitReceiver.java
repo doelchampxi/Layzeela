@@ -118,6 +118,9 @@ public class SessionCommitReceiver extends BroadcastReceiver {
                 return false;
             }
         }
-        return LauncherPrefs.getPrefs(context).getBoolean(ADD_ICON_PREFERENCE_KEY, true);
+        // Default must match the UI default (addIconToHome defaults to false):
+        // on a fresh install where the preference was never touched, the home
+        // screen setting shows OFF, so newly installed apps must not be added.
+        return LauncherPrefs.getPrefs(context).getBoolean(ADD_ICON_PREFERENCE_KEY, false);
     }
 }
