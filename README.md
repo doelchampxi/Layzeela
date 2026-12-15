@@ -74,14 +74,12 @@ What is different from Lawnchair:
 ## Screenshots
 
 <p>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.jpg" width="180" alt="Home screen"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer.jpg" width="180" alt="App drawer"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/03-app-drawer-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-app-drawer-settings.jpg" width="180" alt="App drawer settings"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-general-settings.jpg" width="180" alt="General settings"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.jpg" width="180" alt="Home screen, light theme"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/06-drawer-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-drawer-light.jpg" width="180" alt="App drawer, light theme"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/07-app-drawer-settings-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-app-drawer-settings-light.jpg" width="180" alt="App drawer settings, light theme"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/08-general-settings-light.jpg"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-general-settings-light.jpg" width="180" alt="General settings, light theme"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.png" width="180" alt="A quieter home screen"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer-profiles.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer-profiles.png" width="180" alt="Personal and work profiles in the drawer"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/03-icons.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-icons.png" width="180" alt="Icon pack support"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/04-settings.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-settings.png" width="180" alt="Fonts, icon shapes and folder previews"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.png" width="180" alt="Light theme"></a>
+  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/06-no-ads.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-no-ads.png" width="180" alt="No ads, no trackers"></a>
 </p>
 
 ## Why this exists
