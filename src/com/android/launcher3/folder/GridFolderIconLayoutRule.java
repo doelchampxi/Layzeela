@@ -81,10 +81,24 @@ public class GridFolderIconLayoutRule extends ClippedFolderIconLayoutRule {
     @Override
     public PreviewItemDrawingParams computeSpringAnimationItemParams(int index,
             int numItemsInPage, int page, PreviewItemDrawingParams params) {
-        if (numItemsInPage > MAX_GRID_ITEMS) {
-            // Larger folders animate along the folder's own grid, as upstream.
-            return super.computeSpringAnimationItemParams(index, numItemsInPage, page, params);
+        // Always animate along the preview grid, extended below the tile for
+        // items beyond the ninth. Delegating larger pages to the classic
+        // rule positioned them on the 2x2 quadrant spacing instead, so only
+        // four items landed inside the tile when the folder closed and the
+        // preview popped from four icons to nine.
+        int row = index / GRID_COLUMNS;
+        int col = index % GRID_COLUMNS;
+        if (mIsRtl) {
+            col = GRID_COLUMNS - 1 - col;
         }
-        return computePreviewItemDrawingParams(index, numItemsInPage, params);
+        getGridCellPosition(row, col, mGridTmpPoint);
+        float totalScale = scaleForItem(numItemsInPage, page);
+        if (params == null) {
+            params = new PreviewItemDrawingParams(
+                    mGridTmpPoint[0], mGridTmpPoint[1], totalScale);
+        } else {
+            params.update(mGridTmpPoint[0], mGridTmpPoint[1], totalScale);
+        }
+        return params;
     }
 }
