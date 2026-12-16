@@ -32,10 +32,10 @@
 
 ## Download
 
-<p>
-  <a href="https://github.com/doelchampxi/Layzeela/releases"><img src="docs/assets/badge-github-v2.webp" alt="Get it on GitHub" height="70"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/doelchampxi/Layzeela"><img src="docs/assets/badge-obtainium-v2.webp" alt="Get it on Obtainium" height="70"></a>
-  <a href="https://doelchampxi.github.io/layzee-fdroid/repo"><img src="https://raw.githubusercontent.com/doelchampxi/layzee-fdroid/main/assets/f-repo-crop.png" alt="Get it on my F-Droid repo" height="70"></a>
+<p align="center">
+  <a href="https://github.com/doelchampxi/Layzeela/releases"><img src="docs/assets/badge-github-v2.webp" alt="Get it on GitHub" height="56"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/doelchampxi/Layzeela"><img src="docs/assets/badge-obtainium-v2.webp" alt="Get it on Obtainium" height="56"></a>
+  <a href="https://doelchampxi.github.io/layzee-fdroid/repo"><img src="https://raw.githubusercontent.com/doelchampxi/layzee-fdroid/main/assets/f-repo-crop.png" alt="Get it on my F-Droid repo" height="56"></a>
 </p>
 
 The signed APK is published on GitHub Releases and in the [Layzee F-Droid repository](https://doelchampxi.github.io/layzee-fdroid/repo), which any F-Droid client can add for automatic updates. Layzeela can also be tracked with [Obtainium](https://github.com/ImranR98/Obtainium) straight from the Releases page, so new versions are picked up automatically.
@@ -75,7 +75,7 @@ What is different from Lawnchair:
 
 ## Screenshots
 
-<p>
+<p align="center">
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.png" width="180" alt="A quieter home screen"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer-profiles.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer-profiles.png" width="180" alt="Personal and work profiles in the drawer"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/03-icons.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-icons.png" width="180" alt="Icon pack support"></a>
