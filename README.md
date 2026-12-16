@@ -33,8 +33,8 @@
 ## Download
 
 <p>
-  <a href="https://github.com/doelchampxi/Layzeela/releases"><img src="docs/assets/badge-github.webp" alt="Get it on GitHub" height="70"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/doelchampxi/Layzeela"><img src="docs/assets/badge-obtainium.webp" alt="Get it on Obtainium" height="70"></a>
+  <a href="https://github.com/doelchampxi/Layzeela/releases"><img src="docs/assets/badge-github-v2.webp" alt="Get it on GitHub" height="70"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/doelchampxi/Layzeela"><img src="docs/assets/badge-obtainium-v2.webp" alt="Get it on Obtainium" height="70"></a>
   <a href="https://doelchampxi.github.io/layzee-fdroid/repo"><img src="https://raw.githubusercontent.com/doelchampxi/layzee-fdroid/main/assets/f-repo-crop.png" alt="Get it on my F-Droid repo" height="70"></a>
 </p>
 
