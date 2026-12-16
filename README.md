@@ -81,6 +81,7 @@ What is different from Lawnchair:
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-home.png" width="180" alt="A quieter home screen"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer-profiles.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-drawer-profiles.png" width="180" alt="Personal and work profiles in the drawer"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/03-icons.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-icons.png" width="180" alt="Icon pack support"></a>
+  <br>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/04-settings.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-settings.png" width="180" alt="Fonts, icon shapes and folder previews"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-home-light.png" width="180" alt="Light theme"></a>
   <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/06-no-ads.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-no-ads.png" width="180" alt="No ads, no trackers"></a>
